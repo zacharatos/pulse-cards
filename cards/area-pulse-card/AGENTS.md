@@ -174,7 +174,7 @@ A tap is emitted on the element's own `click`, never on `pointerup`. On a touch 
 
 ## Where it can evolve
 
-Done in the working tree for the next version (root `AGENTS.md`, "The next version"): `popup_cards` (#31), by type / by device (#30), the scroll lock (#32) and French (#29).
+Released in v1.4.0: `popup_cards` (#31), by type / by device (#30), the scroll lock (#32) and French (#29). Planned for v1.5.0 (root `AGENTS.md`, "The next version"): Greek editor strings and badges on quick actions (#7).
 
 Ideas the maintainer and users have discussed or that fit the card's direction. These are options, not a to-do list: ask before starting one, and build it behind a config option.
 
