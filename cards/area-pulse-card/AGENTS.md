@@ -170,6 +170,8 @@ A tap is emitted on the element's own `click`, never on `pointerup`. On a touch 
 
 ## Where it can evolve
 
+**Planned for the next version** (the order and decisions are in the root `AGENTS.md`, "The next version"): choosing the cards in the room popup ([#31](https://github.com/zacharatos/pulse-cards/issues/31)), grouping the room popup by device ([#30](https://github.com/zacharatos/pulse-cards/issues/30)), the bug where the dashboard scrolls behind a popup ([#32](https://github.com/zacharatos/pulse-cards/issues/32)) and French ([#29](https://github.com/zacharatos/pulse-cards/issues/29)).
+
 Ideas the maintainer and users have discussed or that fit the card's direction. These are options, not a to-do list: ask before starting one, and build it behind a config option.
 
 - **Per-group label filters**, e.g. one label for the lights chip and another for the climate readings.

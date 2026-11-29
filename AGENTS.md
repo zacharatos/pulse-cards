@@ -61,6 +61,27 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 - **Never suggest or scaffold a separate repository for a card.** If a request seems to need one (a card someone wants to install without the others, say), stop and ask Timos instead.
 - **If an integration's card stops needing its integration** (its logic moves into HA or into the card), it can move here; that is a decision for Timos, with its own release in both repositories.
 
+## The next version (planned)
+
+Decided with Timos on 2026-11-25 from the open [GitHub issues](https://github.com/zacharatos/pulse-cards/issues). When he says "let's do the next version", this is the list, in this order. It is not a licence to start on your own: wait until he asks.
+
+- **The issue is the spec; this section is the order and the decisions taken since.** Read each issue (`gh issue view <n>` or the web page) before you start, including its comments.
+- **One item at a time**, each with its own hand-off, so he can test it in his Home Assistant before the next one.
+- **Name the issue** in every `CHANGELOG.md` line it resolves (`([#31](https://github.com/zacharatos/pulse-cards/issues/31))`) and in your hand-off. Don't close issues or comment on them (Rule 1); Timos closes them after the release.
+- **Keep this section true.** When an item is done, remove it here in the same hand-off; when the list is empty, ask Timos what comes next.
+
+Expected release: **v1.4.0** (minor; latest tag on 2026-11-25: `v1.3.0`). Derive it from the remote tag as usual (**Versions** below).
+
+1. **Trend Pulse Card** (`cards/trend-pulse-card/`), the headline of v1.4.0. It is already built, in Timos's other working copy of this repository, and is **not here yet**. Don't rebuild it: if the folder is missing, ask him to bring it over first. Then its own `AGENTS.md` and its real-house test apply.
+2. **Translations guide ([#9](https://github.com/zacharatos/pulse-cards/issues/9)), then French ([#29](https://github.com/zacharatos/pulse-cards/issues/29)).** Write the guide first (where strings live in each card's `src/localize.ts`, the mode icon keywords in `home-pulse-card` and `area-pulse-card` `src/modes.ts`, the test that keeps keys and placeholders equal), linked from the README. French (`fr`) follows the guide. The issue holds the reporter's Home Pulse strings; on 2026-11-25 they were invited to send a pull request for all the cards. If a PR arrives, review it instead of writing your own; otherwise use their strings for Home Pulse and translate the other cards in the same voice.
+3. **Area Pulse: choose the cards in the room popup ([#31](https://github.com/zacharatos/pulse-cards/issues/31)).** `popup_cards` with `domains` and `entities`; an entity override wins over its domain; a domain override gets the `entity` filled in. **YAML only** in this version (no editor). One resolver used by `_createTile` and `_syncTile`, so a custom card keeps its config when states change (only `hass` is set again). Without `popup_cards`, the popup is exactly as before.
+4. **Area Pulse: group the room popup by device ([#30](https://github.com/zacharatos/pulse-cards/issues/30)).** A *By type / By device* toggle next to the search; by type stays the default; entities without a device go in their own section at the end; search works in both; the choice is remembered across popups for the session. Frontend only, no new config key unless Timos asks. Ship together with #31: both touch the room popup (read the card's "The room popup" section first).
+5. **Bug: the dashboard behind a popup scrolls ([#32](https://github.com/zacharatos/pulse-cards/issues/32)).** Found on a phone in the companion app. While any popup is open, only the popup scrolls; the dashboard keeps its position and scrolls again after every way of closing. Fix Area Pulse's room and group popups and Home Pulse's popups the same way, and check Scene Pulse's dialogs. It touches the same popup code as #30 and #31, so do it with them; if Timos wants a quick fix first, it can go out alone as a patch.
+
+Promised to the people who opened #29, #30 and #31 for the next release; they offered to test a pre-release. Tell Timos when these are ready so he can ping them.
+
+Only if Timos adds them: the rest of [#6](https://github.com/zacharatos/pulse-cards/issues/6) (a name, colour outside a range, at most two; `sensor_entities` already covers the reading) and badges on buttons, built once for Area Pulse ([#7](https://github.com/zacharatos/pulse-cards/issues/7)) and Tile Pulse ([#20](https://github.com/zacharatos/pulse-cards/issues/20)). Not in this version: the shared-helpers refactor ([#8](https://github.com/zacharatos/pulse-cards/issues/8)).
+
 ## Code map
 
 | Path | What lives there |
