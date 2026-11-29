@@ -250,6 +250,8 @@
     { type: "custom:area-pulse-card", area: "living_room", label_filter: { include: "does_not_exist" } },
     { type: "custom:area-pulse-card", area: "kitchen", show_inactive: true, actions: [{ preset: "lights_on" }, { preset: "lights_off" }] },
     { type: "custom:area-pulse-card", area: "den", actions: [{ preset: "lights_toggle" }] },
+    // popup_cards (#31): every light in another card, one light as a plain tile with a slider.
+    { type: "custom:area-pulse-card", area: "den", name: "Den (popup_cards)", popup_cards: { domains: { light: { type: "custom:mushroom-light-card", show_brightness_control: true } }, entities: { "light.den_tv": { type: "tile", features: [{ type: "light-brightness" }] } } } },
     { type: "custom:area-pulse-card", area: "bedroom", layout: "compact", show_inactive: true, actions: [{ preset: "lights_toggle" }, { preset: "covers_close" }, { preset: "everything_off" }] },
     // The original look: one colour per kind of device, every chip in two rows.
     { type: "custom:area-pulse-card", area: "living_room", sensor_classes: ["carbon_dioxide", "illuminance"], chip_colors: "category", max_chips: 0, actions: [{ preset: "lights_toggle" }] },

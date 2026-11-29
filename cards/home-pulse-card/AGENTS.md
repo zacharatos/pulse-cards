@@ -36,7 +36,7 @@ End with a short hand-off instead of a commit:
 1. The files you changed, added or deleted, with one line each on what changed and why.
 2. What you ran to check it (`npm run typecheck`, `npm test`, `npm run build`, the harness) and the result.
 3. Anything he should try in a real Home Assistant by hand (see "Things only a real Home Assistant can prove" below).
-4. Any new or changed user-facing strings, for him to review (English and Greek).
+4. Any new or changed user-facing strings, for him to review (English and Greek; French too, see the root `AGENTS.md`).
 5. The tag to push and why that part was bumped (see **Versions** under Conventions).
 
 Don't write a commit message unless he asks for one. If he does, offer it as a suggestion in your reply; never use it yourself.
@@ -46,7 +46,7 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 - **What it is:** two HACS "Dashboard" (Lovelace) cards in one bundle, for the top of a Home Assistant overview. **Home Pulse Card** (`custom:home-pulse-card`) is the overview: a greeting with the weather and a day/night corner glow, a "Today" line (calendar events, waste collection), one status line (alarm chip, people) and a house modes row. **Home Pulse Shortcuts** (`custom:home-pulse-shortcuts-card`, since 2026-10-10) does **navigation**: a grid of shortcut tiles to other views. It is a subclass of the overview that shows only the `shortcuts` block (`sections` is forced), flat by default with every tile drawn like a native tile card; the overview still renders `shortcuts` from its own config, so existing dashboards keep working, but its stub and editor point to the new card. Safety alerts and "nobody's home" nudges appear only when they have something to say. An alarm panel block and a whole-home "pulse" block (lights on, windows open) exist but are opt-in. It is the sibling of [Area Pulse Card](../area-pulse-card/README.md) and must look like the same family when the two are stacked, and not look foreign next to HA's own Tile and Area cards.
 - **Stack:** TypeScript + Lit 3, bundled by rollup + terser into one ES module, `dist/pulse-cards.js` (Lit is inside the bundle). No other runtime dependency; the Home Assistant types are declared locally in `src/types.ts` on purpose (no `custom-card-helpers`).
 - **Repo:** `zacharatos/pulse-cards`, folder `cards/home-pulse-card/`. Shipped inside the one Pulse Cards bundle `dist/pulse-cards.js` (one HACS custom repository, `hacs.json` at the repo root, minimum Home Assistant 2025.7.0). The element names and config keys are unchanged from when the card had its own repository.
-- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English and Greek.
+- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English, Greek and French.
 
 ## Code map
 
@@ -59,9 +59,10 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 | `src/weather.ts` | Pure logic for the weather's range: `forecastType` (daily, else twice-daily, else hourly, from `supported_features`), `todayRange` (today's high and low). The card subscribes with `weather/subscribe_forecast` (`_syncForecast`, one subscription, dropped on disconnect). |
 | `src/today.ts` | Pure logic for the Today line: `todayCalendars`, `todayItems` (calendar next events, `daysTo`/date/timestamp/"days"/text sensors, today + tomorrow), `formatTodayItem`, `parseLocal`, `dayDiff`. |
 | `src/action-handler.ts` | Tap / hold / double-tap handling (copied from Area Pulse, events renamed `hpc-action`). |
+| `src/scroll-lock.ts` | Keeps the dashboard still while a popup is open (issue #32); a copy of Area Pulse Card's, where the rules are written down ("The room popup"). Taken in `updated()` after `showModal()`, released in `_onPopupClosed` and `disconnectedCallback`. Change both copies together. |
 | `src/editor.ts` | Visual editor on `ha-form` selectors, plus the shortcut list (add, reorder, remove). `kind` picks the overview editor or the shortcuts editor (`HomePulseShortcutsCardEditor`); the overview editor shows the shortcut list only when its config already has shortcuts. Defaults are kept out of the YAML (`_defaults`; `appearance: flat` for the shortcuts card). |
 | `src/types.ts` | Config types and the slice of the HA frontend API the card uses. |
-| `src/localize.ts` | All user-facing strings (`en`, `el`), `localize`, `relativeTime`. Pulse wording is shared with Area Pulse on purpose. |
+| `src/localize.ts` | All user-facing strings (`en`, `el`, `fr`), `localize`, `relativeTime`; `test/localize.test.mjs` checks keys and placeholders. Pulse wording is shared with Area Pulse on purpose. |
 | `src/styles.ts`, `src/popup-styles.ts` | Card and popup CSS. Colours go through `--hpc-*` variables that fall back to HA theme variables; shapes and paddings match Area Pulse (`--apc-*`). |
 | `test/home.test.mjs`, `test/modes-today.test.mjs`, `test/weather.test.mjs` | `node:test` unit tests for the pure modules. |
 | `test/harness.html`, `test/icons.js` | Browser harness with a mock `hass` and stubbed `ha-card`/`ha-icon`/`ha-state-icon`. `icons.js` is generated from `@mdi/js` for the icons the card and harness use. |
@@ -118,4 +119,4 @@ npm run build          # rewrites dist/pulse-cards.js
 - **Versions: every change carries its next version.** Read the latest tag on the remote (`git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' | sort -V | tail -1`; if it can't be reached, the newest local tag, and say so). Bump **major** when something that worked stops working or the user has to act (a config key or shortcut field removed or renamed, a card type renamed, an option changing meaning, a higher minimum Home Assistant), **minor** for something new or a deliberate change of the default look or behaviour, **patch** for fixes, polish, translations, refactors, docs, tests and CI. The biggest change decides; when torn, take the bigger. Write it to `package.json`, the two top-level `version` fields of `package-lock.json` and `VERSION` in the root `src/version.ts`, all equal, then rebuild. If the working tree already holds an unreleased bump, keep it unless today's change needs a bigger part (then derive again from the remote tag). End the hand-off with the tag and why: **Tag:** `vX.Y.Z` (latest on the remote: `vA.B.C`). **Minor**, because … The full rule is Rule 2 in the home base `AGENTS.md`.
 - **CI:** HACS validation, then typecheck, build and "bundle is up to date".
 - **No private data** in the repo, harness or screenshots: invented names and entity ids only.
-- **Language:** plain, direct English in comments and docs; interface text in `src/localize.ts`, English and Greek.
+- **Language:** plain, direct English in comments and docs; interface text in `src/localize.ts`, English, Greek and French.

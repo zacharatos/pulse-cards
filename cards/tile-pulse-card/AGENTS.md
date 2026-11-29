@@ -36,7 +36,7 @@ End with a short hand-off instead of a commit:
 1. The files you changed, added or deleted, with one line each on what changed and why.
 2. What you ran to check it (`npm run typecheck`, `npm test`, `npm run build`, the harness) and the result.
 3. Anything he should try in a real Home Assistant by hand (see "Things only a real Home Assistant can prove" below).
-4. Any new or changed user-facing strings, for him to review (English and Greek).
+4. Any new or changed user-facing strings, for him to review (English and Greek; French too, see the root `AGENTS.md`).
 5. The tag to push and why that part was bumped (see **Versions** under Conventions).
 
 Don't write a commit message unless he asks for one. If he does, offer it as a suggestion in your reply; never use it yourself.
@@ -47,7 +47,7 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 - **Family:** the Pulse cards ([Area Pulse](../area-pulse-card/README.md), [Home Pulse](../home-pulse-card/README.md), Stock Pulse) and the [Pulse theme](https://github.com/zacharatos/pulse-theme). Same shapes, neutral steps, colour rules and motion; it must also sit comfortably next to HA's own tile cards.
 - **Stack:** TypeScript + Lit 3, bundled by rollup + terser into one ES module, `dist/pulse-cards.js` (Lit is inside the bundle). No other runtime dependency; the Home Assistant types are declared locally in `src/types.ts` on purpose (no `custom-card-helpers`).
 - **Repo:** `zacharatos/pulse-cards`, folder `cards/tile-pulse-card/`. Shipped inside the one Pulse Cards bundle `dist/pulse-cards.js` (one HACS custom repository, `hacs.json` at the repo root, minimum Home Assistant 2025.7.0). The element names and config keys are unchanged from when the card had its own repository.
-- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English and Greek.
+- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English, Greek and French.
 
 ## Code map
 
@@ -58,7 +58,7 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 | `src/action-handler.ts` | Tap / hold / double-tap handling (copied from the family, event renamed `tpc-action`). |
 | `src/editor.ts` | Visual editor on `ha-form` selectors and the reorderable button list; "More rows of buttons" lists `button_rows`, each with its options entity, columns and its own button list (row `-1` is the card's own `actions`). `state_content` is split into the known items (a reorderable list) and `info_entities` (an entity list) and merged back. Defaults are kept out of the YAML. "Customise these buttons" writes the automatic buttons out. |
 | `src/types.ts` | Config types and the slice of the HA frontend API the card uses. |
-| `src/localize.ts` | All user-facing strings (`en`, `el`), `localize`, `relativeTime`. |
+| `src/localize.ts` | All user-facing strings (`en`, `el`, `fr`), `localize`, `relativeTime`; `test/localize.test.mjs` checks keys and placeholders. |
 | `src/styles.ts` | Card CSS. Colours, radii, gaps and motion go through `--tpc-*` variables that read `--pulse-*` first, then HA variables, then literals. |
 | `test/tile.test.mjs` | `node:test` unit tests for `src/tile.ts`. |
 | `test/harness.html`, `test/icons.js` | Browser harness (`?features=1` stubs HA's `hui-card-features`) with a mock `hass` that answers option and toggle actions after a short delay (to see the pending state), and stubbed `ha-card`/`ha-icon`/`ha-state-icon`. `icons.js` holds the MDI paths the card and harness use (generated from `@mdi/js`). |
@@ -95,7 +95,7 @@ npm run build          # rewrites dist/pulse-cards.js
 
 ## Adding, refactoring or removing a feature
 
-Config type (`types.ts`) → logic + test (`tile.ts`, `test/tile.test.mjs`) → render (`tile-pulse-card.ts`) → styles → editor (and check a YAML value survives an unrelated edit) → strings in `en` and `el` → README → a harness scenario. Removing a config key is a **major** version.
+Config type (`types.ts`) → logic + test (`tile.ts`, `test/tile.test.mjs`) → render (`tile-pulse-card.ts`) → styles → editor (and check a YAML value survives an unrelated edit) → strings in `en`, `el` and `fr` → README → a harness scenario. Removing a config key is a **major** version.
 
 ## Read before touching
 
@@ -132,4 +132,4 @@ Options, not a to-do list; ask first; behind config.
 - **CI:** HACS validation, then typecheck, build and "bundle is up to date".
 - **No private data** in the repo, harness or screenshots: invented names and entity ids only.
 - **Screenshots** in `docs/` come from the harness (`docs/dark.png` with `?dark=1`, `docs/light.png`).
-- **Language:** plain, direct English in comments and docs; interface text in `src/localize.ts`, English and Greek.
+- **Language:** plain, direct English in comments and docs; interface text in `src/localize.ts`, English, Greek and French.

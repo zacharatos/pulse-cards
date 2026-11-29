@@ -115,7 +115,65 @@ const el: Dict = {
   ed_section_more: "Περισσότερα",
 };
 
-const LANGS: Record<string, Dict> = { en, el };
+const fr: Dict = {
+  title: "Scènes",
+  just_now: "à l'instant",
+  never_ran: "Jamais lancée",
+  active: "Active",
+  running: "En cours…",
+  done: "Fait",
+  unavailable: "À vérifier",
+  for_mode: "Pour {mode}",
+  more_scenes: "Autres scènes",
+  other: "Autres",
+  empty: "Pas encore de scènes ici.",
+  empty_hint: "Choisissez-en dans l'éditeur de la carte, ou donnez-leur l'étiquette de la carte.",
+  empty_new: "Nouvelle scène",
+  new_scene: "Nouvelle scène",
+  mode_chip: "Mode de la maison : {mode}",
+  run: "Lancer {name}",
+  more: "Plus d'actions pour {name}",
+
+  // Menu
+  menu_run: "Lancer",
+  menu_undo: "Annuler le dernier lancement",
+  menu_show: "Ce qu'elle règle",
+  menu_update: "Mettre à jour d'après l'état actuel",
+  menu_update_sure: "Touchez encore pour la remplacer",
+  menu_edit: "Modifier la scène",
+  menu_more_info: "Plus d'infos",
+  back: "Retour",
+  targets_unknown: "Les cibles sont visibles par les administrateurs pour les scènes créées dans l'interface.",
+  matches_now: "Déjà comme ça",
+
+  // Confirmations and toasts
+  confirm_run: "Lancer {name} ?",
+  ran: "{name} est active",
+  undo: "Annuler",
+  undo_chip: "Annuler {name} : remettre comme avant",
+  undone: "Remis comme avant",
+  updated: "{name} reprend maintenant l'état actuel",
+  error: "Impossible : {error}",
+
+  // Editor
+  ed_title: "Titre",
+  ed_label: "Afficher les scènes avec ces étiquettes",
+  ed_entities: "Afficher d'abord ces scènes",
+  ed_exclude: "Ne jamais afficher",
+  ed_group_by: "Regrouper par",
+  ed_group_none: "Rien",
+  ed_group_area: "Pièce",
+  ed_group_label: "Étiquette",
+  ed_confirm: "Demander avant de lancer",
+  ed_transition: "Allumer les lumières en fondu sur (secondes)",
+  ed_mode_entity: "Sélecteur du mode de la maison",
+  ed_undo: "Proposer Annuler après un lancement",
+  ed_hint: "Les scènes choisies viennent d'abord, puis toutes les scènes avec une des étiquettes. Sans l'un ni l'autre, la carte affiche toutes vos scènes.",
+  ed_mode_hint: "Les scènes dont une étiquette porte le nom du mode actuel de la maison (par exemple « Nuit ») sont affichées en premier.",
+  ed_section_more: "Plus",
+};
+
+const LANGS: Record<string, Dict> = { en, el, fr };
 
 export function language(hass?: HomeAssistant): string {
   return (hass?.locale?.language || hass?.language || "en").split("-")[0];

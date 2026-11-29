@@ -97,3 +97,19 @@ test("icons are guessed like Home Pulse's house modes", () => {
   assert.equal(guessModeIcon("Eat"), "mdi:silverware-fork-knife");
   assert.equal(guessModeIcon("Breakfast"), "mdi:circle-outline");
 });
+
+test("mode icons are guessed from French names too (issue #29)", () => {
+  assert.equal(guessModeIcon("Nuit"), "mdi:weather-night");
+  assert.equal(guessModeIcon("Absent"), "mdi:home-export-outline");
+  assert.equal(guessModeIcon("Cinéma"), "mdi:movie-open-outline");
+  assert.equal(guessModeIcon("Invités"), "mdi:account-group-outline");
+  assert.equal(guessModeIcon("Vacances"), "mdi:airplane");
+  assert.equal(guessModeIcon("Réveil"), "mdi:weather-sunset-up");
+  assert.equal(guessModeIcon("Travail"), "mdi:briefcase-outline");
+  assert.equal(guessModeIcon("Fête"), "mdi:party-popper");
+  assert.equal(guessModeIcon("Cuisine"), "mdi:chef-hat");
+  assert.equal(guessModeIcon("Lecture"), "mdi:book-open-page-variant-outline");
+  assert.equal(guessModeIcon("Dîner"), "mdi:silverware-fork-knife");
+  assert.equal(guessModeIcon("Maison"), "mdi:home-outline");
+  assert.equal(guessModeIcon("Séjour"), "mdi:circle-outline");
+});

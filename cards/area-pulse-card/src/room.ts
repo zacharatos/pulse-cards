@@ -7,7 +7,7 @@
 //  - Read-only sensors are dense stat cells, not full-size tiles.
 //  - The order is decided once when the sheet opens, so rows never jump while you use a slider.
 
-import type { AreaPulseCardConfig, HassEntity, HomeAssistant } from "./types";
+import type { AreaPulseCardConfig, HassEntity, HomeAssistant, PopupCardsConfig } from "./types";
 import { DEFAULT_ALERT_CLASSES, type AreaIndex } from "./discovery";
 
 export type RoomSectionId =
@@ -28,12 +28,22 @@ export type RoomSectionKind = "tiles" | "status" | "stats";
 
 export type AttentionReason = "alert" | "battery" | "unavailable";
 
+/** A section of the "by device" view: `device:<device id>`, or `device:none` for entities without a device. */
+export type DeviceSectionId = `device:${string}`;
+export const NO_DEVICE: DeviceSectionId = "device:none";
+
 export interface RoomSection {
-  id: RoomSectionId;
+  id: RoomSectionId | DeviceSectionId;
   kind: RoomSectionKind;
   entities: string[];
   /** Only for `attention`: why each entity is there. */
   reasons?: Record<string, AttentionReason>;
+  /** Only for a device's section: its entities by how they are drawn (controls, status rows, sensor values). */
+  parts?: { kind: RoomSectionKind; entities: string[] }[];
+  /** Only for a device's section: the device's name (no area prefix); empty for `device:none`. */
+  title?: string;
+  /** Only for a device's section: the by-type section its first entity comes from (for the icon and colour). */
+  like?: RoomSectionId;
 }
 
 export interface RoomModel {
@@ -252,6 +262,72 @@ export function buildRoom(hass: HomeAssistant, config: AreaPulseCardConfig, inde
   return { sections: out, total: out.reduce((n, s) => n + s.entities.length, 0) };
 }
 
+// ---- By device (issue #30) --------------------------------------------------
+
+function deviceKey(hass: HomeAssistant, id: string): DeviceSectionId {
+  const deviceId = hass.entities?.[id]?.device_id;
+  return deviceId && hass.devices?.[deviceId] ? `device:${deviceId}` : NO_DEVICE;
+}
+
+/** How many sections the "by device" view would have (devices, plus one for entities without a device). */
+export function deviceCount(hass: HomeAssistant, model: RoomModel): number {
+  const keys = new Set<string>();
+  for (const sec of model.sections) if (sec.id !== "attention") for (const id of sec.entities) keys.add(deviceKey(hass, id));
+  return keys.size;
+}
+
+const KIND_ORDER: RoomSectionKind[] = ["tiles", "status", "stats"];
+
+/**
+ * The same room, one section per device: what needs attention stays first, as in the by-type view; then the
+ * devices by name; entities without a device last. Inside a device, controls come first, then status rows,
+ * then sensor values, each in the order the by-type view gave them. Built from the by-type model, so the
+ * label filter and the snapshot order carry over.
+ */
+export function groupByDevice(hass: HomeAssistant, model: RoomModel, areaId?: string): RoomSection[] {
+  const areaName = areaId ? hass.areas?.[areaId]?.name : undefined;
+  const out: RoomSection[] = [];
+  const byDevice = new Map<DeviceSectionId, { like: RoomSectionId; parts: Map<RoomSectionKind, string[]> }>();
+  for (const sec of model.sections) {
+    if (sec.id === "attention") {
+      out.push(sec);
+      continue;
+    }
+    for (const id of sec.entities) {
+      const key = deviceKey(hass, id);
+      let dev = byDevice.get(key);
+      if (!dev) {
+        dev = { like: sec.id as RoomSectionId, parts: new Map() };
+        byDevice.set(key, dev);
+      }
+      const list = dev.parts.get(sec.kind) ?? [];
+      list.push(id);
+      dev.parts.set(sec.kind, list);
+    }
+  }
+  const title = (key: DeviceSectionId) => {
+    if (key === NO_DEVICE) return "";
+    const d = hass.devices?.[key.slice("device:".length)];
+    return stripPrefix(d?.name_by_user ?? d?.name ?? key.slice("device:".length), areaName);
+  };
+  const keys = [...byDevice.keys()].sort((a, b) =>
+    a === NO_DEVICE ? 1 : b === NO_DEVICE ? -1 : title(a).localeCompare(title(b), undefined, { numeric: true, sensitivity: "base" })
+  );
+  for (const key of keys) {
+    const dev = byDevice.get(key)!;
+    const parts = KIND_ORDER.filter((k) => dev.parts.has(k)).map((kind) => ({ kind, entities: dev.parts.get(kind)! }));
+    out.push({
+      id: key,
+      kind: parts[0].kind,
+      entities: parts.flatMap((p) => p.entities),
+      parts,
+      title: title(key),
+      like: dev.like,
+    });
+  }
+  return out;
+}
+
 // ---- Native tiles ---------------------------------------------------------
 
 /** Things you run rather than switch: their state is "when it last ran", never on or off. */
@@ -307,6 +383,43 @@ export function tileConfig(entity: string, s: HassEntity | undefined, name: stri
       ? { features, features_position: domain === "light" || domain === "climate" ? "inline" : "bottom" }
       : {}),
   };
+}
+
+const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** What is wrong with `popup_cards`, or `undefined` when it is fine. */
+export function popupCardsError(pc: unknown): string | undefined {
+  if (pc === undefined) return undefined;
+  if (!isMap(pc)) return "`popup_cards` must be a map with `domains` and/or `entities`";
+  for (const kind of ["domains", "entities"] as const) {
+    const part = pc[kind];
+    if (part === undefined) continue;
+    if (!isMap(part)) return `\`popup_cards.${kind}\` must be a map (${kind === "domains" ? "domain" : "entity"}: card config)`;
+    for (const [key, card] of Object.entries(part)) {
+      if (!isMap(card) || typeof card.type !== "string" || !card.type)
+        return `\`popup_cards.${kind}.${key}\` needs a card config with a \`type\``;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The card config for one control in a popup: an entity override, else a domain override, else the default
+ * native tile (`tileConfig`). An override is used as written, with its `entity` filled in when missing, and a
+ * `tile` override also gets the room's short name when it has none. A copy, so a card can't change our config.
+ */
+export function popupCardConfig(
+  entity: string,
+  s: HassEntity | undefined,
+  name: string,
+  overrides?: PopupCardsConfig
+): Record<string, unknown> {
+  const chosen = overrides?.entities?.[entity] ?? overrides?.domains?.[domainOf(entity)];
+  if (!isMap(chosen)) return tileConfig(entity, s, name);
+  const config = JSON.parse(JSON.stringify(chosen)) as Record<string, unknown>;
+  if (config.entity === undefined) config.entity = entity;
+  if (config.type === "tile" && config.name === undefined) config.name = name;
+  return config;
 }
 
 // ---- Names ----------------------------------------------------------------

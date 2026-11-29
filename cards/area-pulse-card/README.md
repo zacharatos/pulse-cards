@@ -102,6 +102,7 @@ actions:
 | `layout` | `default` \| `compact` | `default` | Compact shrinks everything and uses icon-only inactive chips and actions. |
 | `show_picture` | bool | `true` | Blend the area picture into the card background. |
 | `room_popup` | bool | `true` | Tapping the card header opens the [room popup](#room-popup). Set `false` to turn it off. A `tap_action` you configure always wins. |
+| `popup_cards` | map | — | Other cards for the controls in the popups, by `domains` and/or `entities`, instead of the default tile. YAML only. See [Choosing the cards in the popups](#choosing-the-cards-in-the-popups). |
 | `show_inactive` | bool | `false` | Show groups with nothing active ("Doors closed"). With the chip cap they only fill places nothing active needs, and never count towards "+N". |
 | `chip_colors` | `state` \| `category` | `state` | `state`: neutral chips, colour only on the icon of what needs a look (open: orange), problems (alerts, low battery, unlocked: red) and lights (gold). The room popup's section icons follow suit: neutral, red for "Needs attention". `category`: one colour per kind of device, with tinted text and background, and coloured section icons (the original look). |
 | `max_chips` | number | `3` | Chips on the card face. The most important active ones win (problems, open, lights, climate, media, the rest) and a "+N" chip opens the room popup; one chip over the cap is shown instead of "+1". `0` shows every chip in the order of `groups`, in two rows (`top_groups`). Without the room popup every chip is shown. |
@@ -140,10 +141,38 @@ Things worth knowing:
 - It follows `label_filter`, so an area with hundreds of entities opens a sheet with only the ones you chose.
 - Long sections show the first eight and a **Show N more** button. A search box appears when there are more than twelve entries; it matches names and entity IDs.
 - Sections can be collapsed. The order is fixed when the popup opens, so nothing jumps under your finger while you drag a slider.
+- **By type or by device.** In a room with more than one device, a switch next to the search groups the popup by device instead: everything an air-quality monitor or a purifier has (its controls, its status, its readings) under the device's name, devices in alphabetical order, and entities without a device last. What needs attention stays on top either way. The choice holds for every room until you close the browser tab; searching for a device's name shows all of its entities.
 - On phones it is a nearly full-height bottom sheet with one column of controls and two columns of sensor values.
 - Opening Home Assistant's own dialog for an entry (tap a sensor card or status row, or a tile's more-info) steps the popup aside; closing the dialog brings it back where you left it.
 - Configure `tap_action` (for example `navigate`) to make the header do something else, or set `room_popup: false`.
 - `features_position: inline` for the light slider needs a recent Home Assistant; older versions draw the slider below the name.
+
+### Choosing the cards in the popups
+
+The room popup and the chip popups show their controls as Home Assistant's own tile cards. With `popup_cards` you can use any other card instead, for a whole domain or for one entity, including custom cards such as Mushroom:
+
+```yaml
+type: custom:area-pulse-card
+area: living_room
+popup_cards:
+  domains:
+    light:
+      type: custom:mushroom-light-card
+      show_brightness_control: true
+      show_color_temp_control: true
+  entities:
+    light.reading_lamp:
+      type: tile
+      features:
+        - type: light-brightness
+```
+
+- Every light uses the Mushroom light card, except `light.reading_lamp`, which gets a tile with a brightness slider. Everything else keeps the default tile.
+- An entity's card wins over its domain's.
+- You don't write `entity:` in a domain's card: the card fills it in for each entity. (If you write one, yours is used.)
+- A `tile` gets the short name the popup uses ("Lamp" rather than "Living Room Lamp") unless you give it a `name`. Other cards name things their own way; add `name:` in an entity's card if you want a different one.
+- The card is whatever you write: if it doesn't fit the popup's column, or its type isn't installed, Home Assistant shows it the way it would on a dashboard (an error card for an unknown type).
+- YAML only for now; the visual editor keeps the option as it is.
 
 ### Filtering by labels
 

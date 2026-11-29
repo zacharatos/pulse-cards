@@ -38,17 +38,21 @@ import { hasLabelFilter, loadLabelRegistry, resolveLabelFilter, type ResolvedLab
 import { actionIconColor, cssColor, resolveAction, type ResolvedAction } from "./presets";
 import {
   buildRoom,
+  deviceCount,
+  groupByDevice,
   isActiveState,
   matchesQuery,
   roomLabels,
   RUNNABLE_SERVICE,
-  tileConfig,
+  popupCardConfig,
+  popupCardsError,
   type RoomLabel,
   type RoomModel,
   type RoomSection,
 } from "./room";
 import { resolveModes, type ResolvedMode } from "./modes";
 import { actionHandler, type ActionKind } from "./action-handler";
+import { lockScroll } from "./scroll-lock";
 import { localize } from "./localize";
 import { cardStyles } from "./styles";
 import { popupStyles } from "./popup-styles";
@@ -163,6 +167,20 @@ export class AreaPulseCard extends LitElement {
     expanded: new Set(),
   };
   private _roomScroll = 0;
+  /** The room popup's "by device" sections and how many devices it has, for the current `_roomModel`. */
+  private _roomDevices?: { model: RoomModel; sections?: RoomSection[]; count: number };
+
+  /**
+   * By type (the default) or by device (issue #30). One choice for every Area Pulse card on the page, kept
+   * for the browser session, so the next room opens the way the last one was left.
+   */
+  private static _grouping: "type" | "device" = (() => {
+    try {
+      return sessionStorage.getItem("area-pulse-card.room-grouping") === "device" ? "device" : "type";
+    } catch {
+      return "type";
+    }
+  })();
 
   /** Label registry, needed only to resolve label names in `label_filter` to IDs. */
   @state() private _labelRegistry?: LabelRegistryEntry[];
@@ -200,6 +218,8 @@ export class AreaPulseCard extends LitElement {
     if (config.sensor_entities !== undefined && !Array.isArray(config.sensor_entities))
       throw new Error("`sensor_entities` must be a list of entities");
     if (config.modes !== undefined && !Array.isArray(config.modes)) throw new Error("`modes` must be a list");
+    const popupCards = popupCardsError(config.popup_cards);
+    if (popupCards) throw new Error(popupCards);
     this._config = { ...config };
     this.layout = config.layout === "compact" ? "compact" : "default";
     this._popup = undefined;
@@ -230,6 +250,7 @@ export class AreaPulseCard extends LitElement {
     super.disconnectedCallback();
     if (this._ticker) window.clearInterval(this._ticker);
     window.removeEventListener("dialog-closed", this._onDialogClosed);
+    this._releaseScroll();
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -843,11 +864,11 @@ export class AreaPulseCard extends LitElement {
   /** What each native popup tile was built from, so it can be re-configured when its state changes. */
   private _tileSources = new WeakMap<HTMLElement, { entity: string; name: string; state?: HassEntity; key: string }>();
 
-  /** A native tile for the popups (config from `tileConfig`), remembered for `_syncTile`. */
+  /** A control for the popups (a native tile, or the card `popup_cards` chose), remembered for `_syncTile`. */
   private async _createTile(helpers: CardHelpers, entity: string, name?: string): Promise<HTMLElement> {
     const s = this.hass!.states[entity];
     const label = name ?? this._entityName(s);
-    const config = tileConfig(entity, s, label);
+    const config = popupCardConfig(entity, s, label, this._config?.popup_cards);
     const el = await helpers.createCardElement(config);
     this._tileSources.set(el, { entity, name: label, state: s, key: JSON.stringify(config) });
     (el as unknown as { hass?: HomeAssistant }).hass = this.hass;
@@ -863,7 +884,7 @@ export class AreaPulseCard extends LitElement {
     const s = hass.states[src?.entity ?? ""];
     if (src && s !== src.state) {
       src.state = s;
-      const config = tileConfig(src.entity, s, src.name);
+      const config = popupCardConfig(src.entity, s, src.name, this._config?.popup_cards);
       const key = JSON.stringify(config);
       const tile = el as unknown as { setConfig?: (c: Record<string, unknown>) => void };
       if (key !== src.key && tile.setConfig) {
@@ -882,12 +903,22 @@ export class AreaPulseCard extends LitElement {
     this.renderRoot.querySelector<HTMLDialogElement>("dialog.apc-popup")?.close();
   }
 
+  /** Releases the page scroll lock of the open popup (issue #32). */
+  private _unlockScroll?: () => void;
+
+  private _releaseScroll() {
+    this._unlockScroll?.();
+    this._unlockScroll = undefined;
+  }
+
   private _onPopupClosed() {
+    this._releaseScroll();
     this._popup = undefined;
     this._tiles = undefined;
     this._room = false;
     this._roomTiles = undefined;
     this._roomModel = undefined;
+    this._roomDevices = undefined;
   }
 
   private _onPopupClick(ev: MouseEvent) {
@@ -914,6 +945,8 @@ export class AreaPulseCard extends LitElement {
       } catch {
         dialog.setAttribute("open", "");
       }
+      this._releaseScroll();
+      this._unlockScroll = lockScroll(dialog);
       if (this._room && this._roomScroll) {
         const body = dialog.querySelector<HTMLElement>(".room-body");
         if (body) body.scrollTop = this._roomScroll;
@@ -1107,7 +1140,9 @@ export class AreaPulseCard extends LitElement {
   private static readonly ROOM_LIMIT = 8;
 
   private _roomVisible(sec: RoomSection): string[] {
-    if (this._roomUi.query.trim()) return sec.entities.filter((id) => this._roomMatches(id));
+    const q = this._roomUi.query;
+    if (q.trim() && sec.title && matchesQuery(q, sec.title)) return sec.entities;
+    if (q.trim()) return sec.entities.filter((id) => this._roomMatches(id));
     if (this._roomUi.expanded.has(sec.id)) return sec.entities;
     return sec.entities.slice(0, AreaPulseCard.ROOM_LIMIT);
   }
@@ -1119,9 +1154,11 @@ export class AreaPulseCard extends LitElement {
     if (!tiles || !helpers || !this._roomModel || !this.hass) return;
     const searching = !!this._roomUi.query.trim();
     const need: string[] = [];
-    for (const sec of this._roomModel.sections) {
-      if (sec.kind !== "tiles" || (!searching && this._roomUi.collapsed.has(sec.id))) continue;
-      for (const id of this._roomVisible(sec)) if (!tiles.has(id)) need.push(id);
+    for (const sec of this._roomSections()) {
+      if (!searching && this._roomUi.collapsed.has(sec.id)) continue;
+      const controls = sec.parts ? new Set(sec.parts.find((p) => p.kind === "tiles")?.entities) : undefined;
+      if (!controls && sec.kind !== "tiles") continue;
+      for (const id of this._roomVisible(sec)) if ((!controls || controls.has(id)) && !tiles.has(id)) need.push(id);
     }
     if (!need.length) return;
     const created = await Promise.all(
@@ -1130,6 +1167,34 @@ export class AreaPulseCard extends LitElement {
     if (this._roomTiles !== tiles) return; // closed or reopened meanwhile
     for (const [id, el] of created) if (!tiles.has(id)) tiles.set(id, el);
     this.requestUpdate();
+  }
+
+  /** The sections the room popup shows now: by type, or by device (computed once per opened model). */
+  private _roomSections(): RoomSection[] {
+    const model = this._roomModel;
+    if (!model || !this.hass) return [];
+    if (this._roomDevices?.model !== model) this._roomDevices = { model, count: deviceCount(this.hass, model) };
+    if (AreaPulseCard._grouping !== "device" || this._roomDevices.count < 2) return model.sections;
+    this._roomDevices.sections ??= groupByDevice(this.hass, model, this._config?.area);
+    return this._roomDevices.sections;
+  }
+
+  /** Is the room popup showing the by-device view right now? Then a sensor's device caption is the header. */
+  private _byDeviceShown(): boolean {
+    return AreaPulseCard._grouping === "device" && (this._roomDevices?.count ?? 0) >= 2;
+  }
+
+  private _setGrouping(grouping: "type" | "device") {
+    if (AreaPulseCard._grouping === grouping) return;
+    AreaPulseCard._grouping = grouping;
+    try {
+      sessionStorage.setItem("area-pulse-card.room-grouping", grouping);
+    } catch {
+      // private mode or blocked storage: the choice still holds until the page reloads
+    }
+    this.renderRoot.querySelector<HTMLElement>(".room-body")?.scrollTo({ top: 0 });
+    this.requestUpdate();
+    void this._ensureRoomTiles();
   }
 
   private _updateRoomUi(patch: Partial<AreaPulseCard["_roomUi"]>) {
@@ -1150,8 +1215,13 @@ export class AreaPulseCard extends LitElement {
     return style;
   }
 
-  private _sectionMeta(id: RoomSection["id"]): { icon: string; color: string; title: string } {
+  private _sectionMeta(id: RoomSection["id"], sec?: RoomSection): { icon: string; color: string; title: string } {
     const t = (k: string) => localize(this.hass, k);
+    if (id.startsWith("device:")) {
+      if (!sec?.title) return { icon: "mdi:dots-grid", color: "var(--apc-accent)", title: t("room_no_device") };
+      const like = sec.like ? this._sectionMeta(sec.like) : undefined;
+      return { icon: like?.icon ?? "mdi:devices", color: like?.color ?? "var(--apc-accent)", title: sec.title };
+    }
     switch (id) {
       case "attention":
         return { icon: "mdi:alert-circle-outline", color: "var(--apc-red)", title: t("room_attention") };
@@ -1203,7 +1273,9 @@ export class AreaPulseCard extends LitElement {
 
     const mainLight = findMainLight(hass, config, this._getIndex());
     const rgb = mainLight ? lightColor(hass.states[mainLight]) : undefined;
-    const sections = model.sections.map((sec) => this._renderRoomSection(sec, groups)).filter((x) => x !== nothing);
+    const sections = this._roomSections().map((sec) => this._renderRoomSection(sec, groups)).filter((x) => x !== nothing);
+    const byDevice = AreaPulseCard._grouping === "device";
+    const showGrouping = (this._roomDevices?.count ?? 0) >= 2;
 
     return html`
       <dialog
@@ -1229,7 +1301,9 @@ export class AreaPulseCard extends LitElement {
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </header>
-          ${model.total > 12
+          ${model.total > 12 || showGrouping
+            ? html`<div class="room-tools">
+              ${model.total > 12
             ? html`<div class="room-search">
                 <ha-icon icon="mdi:magnify"></ha-icon>
                 <input
@@ -1253,6 +1327,28 @@ export class AreaPulseCard extends LitElement {
                   : nothing}
               </div>`
             : nothing}
+              ${showGrouping
+                ? html`<div class="room-grouping" role="group" aria-label=${localize(hass, "room_grouping")}>
+                    <button
+                      aria-pressed=${String(!byDevice)}
+                      title=${localize(hass, "room_by_type")}
+                      aria-label=${localize(hass, "room_by_type")}
+                      @click=${() => this._setGrouping("type")}
+                    >
+                      <ha-icon icon="mdi:shape-outline"></ha-icon><span>${localize(hass, "room_by_type")}</span>
+                    </button>
+                    <button
+                      aria-pressed=${String(byDevice)}
+                      title=${localize(hass, "room_by_device")}
+                      aria-label=${localize(hass, "room_by_device")}
+                      @click=${() => this._setGrouping("device")}
+                    >
+                      <ha-icon icon="mdi:devices"></ha-icon><span>${localize(hass, "room_by_device")}</span>
+                    </button>
+                  </div>`
+                : nothing}
+            </div>`
+            : nothing}
           <div class="room-body">
             ${sections.length
               ? sections
@@ -1274,13 +1370,13 @@ export class AreaPulseCard extends LitElement {
     const visible = this._roomVisible(sec);
     if (searching && !visible.length) return nothing;
 
-    const meta = this._sectionMeta(sec.id);
+    const meta = this._sectionMeta(sec.id, sec);
     const collapsed = !searching && ui.collapsed.has(sec.id);
     const total = sec.entities.length;
     const activeN = sec.entities.filter((id) => isActiveState(hass.states[id])).length;
     const count = searching
       ? String(visible.length)
-      : sec.kind === "tiles" || sec.kind === "status"
+      : sec.parts || sec.kind === "tiles" || sec.kind === "status"
         ? sec.id !== "attention" && activeN > 0
           ? localize(hass, "n_of_m_active", { n: activeN, m: total })
           : String(total)
@@ -1314,7 +1410,16 @@ export class AreaPulseCard extends LitElement {
         </div>
         ${collapsed
           ? nothing
-          : html`<div class=${`sec-grid ${sec.kind}`}>${visible.map((id) => this._renderRoomItem(sec, id))}</div>
+          : html`${sec.parts
+                ? sec.parts.map((part) => {
+                    const shown = visible.filter((id) => part.entities.includes(id));
+                    return shown.length
+                      ? html`<div class=${`sec-grid ${part.kind}`}>
+                          ${shown.map((id) => this._renderRoomItem({ ...sec, kind: part.kind }, id))}
+                        </div>`
+                      : nothing;
+                  })
+                : html`<div class=${`sec-grid ${sec.kind}`}>${visible.map((id) => this._renderRoomItem(sec, id))}</div>`}
               ${overflow
                 ? html`<button
                     class="sec-more"
@@ -1394,7 +1499,7 @@ export class AreaPulseCard extends LitElement {
           <span class="sc-name">${label.name}</span>
         </span>
         <span class="sc-value">${this._formatState(s)}</span>
-        ${label.sub ? html`<span class="sc-sub">${label.sub}</span>` : nothing}
+        ${label.sub && !this._byDeviceShown() ? html`<span class="sc-sub">${label.sub}</span>` : nothing}
       </button>
     `;
   }

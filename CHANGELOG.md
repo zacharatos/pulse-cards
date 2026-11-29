@@ -4,6 +4,23 @@ Every release of Pulse Cards, newest first. The bundle has one version; the chan
 
 Sections inside a version, only those that apply: **All cards**, **Area Pulse Card**, **Home Pulse Card**, **Home Pulse Shortcuts**, **Tile Pulse Card**, **Scene Pulse Card**, and one for each new card as it arrives (a new card's first entry is under *Added* in the release that brings it). Inside a section: *Added*, *Changed*, *Fixed*, *Removed*, and **Breaking** first when there is something the user has to act on.
 
+## [1.4.0] - 2026-11-29
+
+### All cards
+
+- **Added:** French. Every card follows your Home Assistant profile's language, now in English, Greek and French; house and room modes with French names (« Nuit », « Absent », « Cinéma »…) get the right icon too. The Home Pulse translation is by the person who asked for it, thank you! ([#29](https://github.com/zacharatos/pulse-cards/issues/29))
+- **Added:** [Adding a language](https://github.com/zacharatos/pulse-cards/blob/main/docs/translations.md): how to bring the cards to your language, one dictionary per card and no code. ([#9](https://github.com/zacharatos/pulse-cards/issues/9))
+
+### Area Pulse Card
+
+- **Added:** `popup_cards`: choose the cards for the controls in the room popup and the chip popups, for a whole domain (`domains`) or one entity (`entities`), instead of the default tile. Any card works, custom ones too (a Mushroom light card for every light, say); an entity's card wins over its domain's. YAML only for now. ([#31](https://github.com/zacharatos/pulse-cards/issues/31))
+- **Added:** the room popup can be grouped **by device** as well as by type: a switch next to the search puts each device's controls, status and readings together under its name, with entities that have no device last. By type stays the default; your choice is remembered for the next room until you close the tab. ([#30](https://github.com/zacharatos/pulse-cards/issues/30))
+- **Fixed:** the dashboard behind the room popup and the chip popups no longer scrolls while the popup is open. Only the popup scrolls, and the dashboard stays where you left it. ([#32](https://github.com/zacharatos/pulse-cards/issues/32))
+
+### Home Pulse Card
+
+- **Fixed:** the same for Home Pulse's popups: the dashboard behind them stays still. ([#32](https://github.com/zacharatos/pulse-cards/issues/32))
+
 ## [1.3.0] - 2026-10-23
 
 ### All cards
@@ -87,6 +104,7 @@ Sections inside a version, only those that apply: **All cards**, **Area Pulse Ca
 
 - Same as `scene-pulse-card` v0.1.0, the last release of its own repository.
 
+[1.4.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.4.0
 [1.3.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.3.0
 [1.2.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.2.0
 [1.1.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.1.0

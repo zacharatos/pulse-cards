@@ -163,6 +163,17 @@ export type GroupId =
   | "alerts"
   | "batteries";
 
+/**
+ * Lovelace cards to use in the popups instead of the default tile (issue #31). YAML only for now.
+ * The card's `entity` is filled in when it is missing, so one domain config serves every entity of that domain.
+ */
+export interface PopupCardsConfig {
+  /** By domain (`light`, `fan`, …): the card for every entity of that domain. */
+  domains?: Record<string, Record<string, unknown>>;
+  /** By entity: wins over its domain. */
+  entities?: Record<string, Record<string, unknown>>;
+}
+
 export interface AreaPulseCardConfig {
   type: string;
   area: string;
@@ -174,6 +185,8 @@ export interface AreaPulseCardConfig {
   show_inactive?: boolean;
   /** Tapping the card header opens the room popup (default true). A `tap_action` takes over when set. */
   room_popup?: boolean;
+  /** Cards for the popups' controls instead of the default tile, by domain or by entity (issue #31). */
+  popup_cards?: PopupCardsConfig;
   temperature_entity?: string;
   humidity_entity?: string;
   sensor_classes?: string[];

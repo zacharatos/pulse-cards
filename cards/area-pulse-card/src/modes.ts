@@ -18,20 +18,20 @@ export interface ResolvedMode {
 
 const domainOf = (id: string) => id.split(".")[0];
 
-/** Icons guessed from the mode name, in English and Greek. First match wins. */
+/** Icons guessed from the mode name, in English, Greek and French. First match wins. */
 const ICON_GUESSES: [RegExp, string][] = [
-  [/away|leave|εκτός|έξω|απουσ/i, "mdi:home-export-outline"],
-  [/night|sleep|bed|νύχτ|ύπνο|βράδ/i, "mdi:weather-night"],
-  [/movie|cinema|film|theat(er|re)|tv|ταινί|σινεμ|θέατρ/i, "mdi:movie-open-outline"],
-  [/guest|visit|επισκ|καλεσμ/i, "mdi:account-group-outline"],
-  [/vacation|holiday|travel|διακοπ|ταξίδ/i, "mdi:airplane"],
-  [/morning|wake|πρωί|ξύπνη/i, "mdi:weather-sunset-up"],
-  [/work|office|focus|δουλει|γραφεί/i, "mdi:briefcase-outline"],
-  [/party|πάρτ/i, "mdi:party-popper"],
-  [/cook|μαγείρ/i, "mdi:chef-hat"],
-  [/read|διάβασ/i, "mdi:book-open-page-variant-outline"],
-  [/dinner|\beat(ing)?\b|φαγητ|δείπν/i, "mdi:silverware-fork-knife"],
-  [/home|σπίτι|normal|κανονικ|day|ημέρα/i, "mdi:home-outline"],
+  [/away|leave|εκτός|έξω|απουσ|absen|sorti|dehors/i, "mdi:home-export-outline"],
+  [/night|sleep|bed|νύχτ|ύπνο|βράδ|nuit|sommeil|dodo|coucher/i, "mdi:weather-night"],
+  [/movie|cinema|cinéma|ciné|film|theat(er|re)|théâtre|tv|télé|ταινί|σινεμ|θέατρ/i, "mdi:movie-open-outline"],
+  [/guest|visit|invité|επισκ|καλεσμ/i, "mdi:account-group-outline"],
+  [/vacation|holiday|travel|vacances|voyage|διακοπ|ταξίδ/i, "mdi:airplane"],
+  [/morning|wake|matin|réveil|πρωί|ξύπνη/i, "mdi:weather-sunset-up"],
+  [/work|office|focus|travail|bureau|concentr|δουλει|γραφεί/i, "mdi:briefcase-outline"],
+  [/party|fête|πάρτ/i, "mdi:party-popper"],
+  [/cook|cuisin|μαγείρ/i, "mdi:chef-hat"],
+  [/read|lecture|\blire\b|διάβασ/i, "mdi:book-open-page-variant-outline"],
+  [/dinner|\beat(ing)?\b|dîner|diner|repas|manger|φαγητ|δείπν/i, "mdi:silverware-fork-knife"],
+  [/home|σπίτι|normal|κανονικ|day|ημέρα|maison|journée/i, "mdi:home-outline"],
 ];
 
 export function guessModeIcon(name: string): string {

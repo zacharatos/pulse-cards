@@ -93,7 +93,53 @@ const el: Dict = {
   ed_row_none: "Διάλεξε «Επιλογές από» για ένα κουμπί ανά επιλογή, ή πρόσθεσε δικά σου κουμπιά.",
 };
 
-const LANGS: Record<string, Dict> = { en, el };
+const fr: Dict = {
+  just_now: "à l'instant",
+  unavailable: "Indisponible",
+  missing_entity: "Entité introuvable : {entity}",
+  pick_entity: "Choisissez une entité dans l'éditeur",
+
+  // Editor
+  ed_entity: "Entité",
+  ed_name: "Nom",
+  ed_icon: "Icône",
+  ed_color: "Couleur quand allumé",
+  ed_vertical: "Icône au-dessus du nom",
+  ed_state_content: "Ligne sous le nom",
+  ed_info_entities: "Afficher aussi l'état de",
+  ed_features: "Fonctions : curseurs et commandes sous la tuile (YAML, comme les « features » de la carte tuile native)",
+  ed_content_state: "État",
+  ed_content_last_changed: "Dernier changement",
+  ed_content_last_updated: "Dernière mise à jour",
+  ed_tap_action: "Toucher",
+  ed_hold_action: "Appui long",
+  ed_double_tap_action: "Double toucher",
+  ed_icon_tap_action: "Toucher l'icône",
+  ed_section_tile: "Tuile",
+  ed_section_interactions: "Interactions",
+  ed_section_actions: "Boutons",
+  ed_action_entity: "Options de",
+  ed_columns: "Boutons par rangée",
+  ed_show_names: "Afficher les noms",
+  ed_hide_actions_when_off: "Masquer les boutons quand éteint",
+  ed_option: "Option",
+  ed_action_n: "Bouton {n}",
+  ed_add_action: "Ajouter un bouton",
+  ed_remove: "Retirer",
+  ed_move_up: "Monter",
+  ed_move_down: "Descendre",
+  ed_auto_hint: "Un bouton par option de {entity}. Ajoutez ou personnalisez pour choisir les vôtres.",
+  ed_auto_none: "Ajoutez des boutons qui règlent une option, lancent une scène ou un script, basculent une entité ou font n'importe quelle action.",
+  ed_customize: "Personnaliser ces boutons",
+  ed_actions_hint: "Un bouton avec une option la règle sur son entité (ou sur « Options de »). Sans option, il bascule ou lance son entité.",
+  ed_section_rows: "Autres rangées de boutons",
+  ed_rows_hint: "Chaque rangée prend ses boutons de sa propre entité : le mode en haut, la vitesse du ventilateur en dessous.",
+  ed_row_n: "Rangée {n}",
+  ed_add_row: "Ajouter une rangée",
+  ed_row_none: "Choisissez « Options de » pour un bouton par option, ou ajoutez vos propres boutons.",
+};
+
+const LANGS: Record<string, Dict> = { en, el, fr };
 
 export function localize(
   hass: HomeAssistant | undefined,

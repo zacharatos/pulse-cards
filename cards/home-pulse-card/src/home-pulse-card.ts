@@ -52,6 +52,7 @@ import { discoverModeEntity, modeEntities, resolveModes, type ResolvedMode } fro
 import { hasLabelFilter, loadLabelRegistry, resolveLabelFilter, type ResolvedLabelFilter } from "./labels";
 import { formatTodayItem, todayCalendars, todayEntities, todayItems } from "./today";
 import { actionHandler, type ActionKind } from "./action-handler";
+import { lockScroll } from "./scroll-lock";
 import { localize, relativeTime } from "./localize";
 import { cardStyles } from "./styles";
 import { popupStyles } from "./popup-styles";
@@ -236,6 +237,7 @@ export class HomePulseCard extends LitElement {
     if (this._ticker) window.clearInterval(this._ticker);
     window.removeEventListener("dialog-closed", this._onDialogClosed);
     this._unsubscribeForecast();
+    this._releaseScroll();
   }
 
   /** Follow the weather entity's forecast while the card shows the weather; one subscription at a time. */
@@ -351,6 +353,8 @@ export class HomePulseCard extends LitElement {
       } catch {
         dialog.setAttribute("open", "");
       }
+      this._releaseScroll();
+      this._unlockScroll = lockScroll(dialog);
     }
   }
 
@@ -928,7 +932,16 @@ export class HomePulseCard extends LitElement {
     this.renderRoot.querySelector<HTMLDialogElement>("dialog.hpc-popup")?.close();
   }
 
+  /** Releases the page scroll lock of the open popup (issue #32). */
+  private _unlockScroll?: () => void;
+
+  private _releaseScroll() {
+    this._unlockScroll?.();
+    this._unlockScroll = undefined;
+  }
+
   private _onPopupClosed() {
+    this._releaseScroll();
     this._popup = undefined;
     this._tiles = undefined;
   }

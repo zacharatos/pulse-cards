@@ -11,6 +11,7 @@ export const popupStyles = css`
     max-height: min(80vh, 760px);
     color: var(--primary-text-color);
     overflow: visible;
+    overscroll-behavior: contain;
   }
   dialog.hpc-popup::backdrop {
     background: rgba(0, 0, 0, 0.45);
@@ -98,6 +99,7 @@ export const popupStyles = css`
     grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
     gap: 8px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 2px;
     margin: -2px;
   }
@@ -143,6 +145,7 @@ export const popupStyles = css`
     flex-direction: column;
     gap: 14px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 2px;
     margin: -2px;
   }

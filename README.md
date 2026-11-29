@@ -40,7 +40,7 @@ New cards are listed in [CHANGELOG.md](CHANGELOG.md) under the release that brin
 
 - **I review every change and commit it myself.** The agents are not allowed to commit, tag or release; a person decides what ships.
 - **It passes the checks:** type checking, unit tests for the logic of every card, a build, and the HACS validation, on every push.
-- **I look at it** in each card's test page with invented data: light and dark, English and Greek, phone width, each Pulse theme.
+- **I look at it** in each card's test page with invented data: light and dark, English, Greek and French, phone width, each Pulse theme.
 - **It runs on my own Home Assistant first.** Every release is installed and used at home, and fine-tuned there, before it is tagged for everyone. If something only works in a demo, it doesn't ship.
 
 Found something that doesn't behave in *your* home? [Open an issue](https://github.com/zacharatos/pulse-cards/issues/new/choose): every home is different, and that is exactly the feedback the agents can't give me.
@@ -99,7 +99,11 @@ npm run build        # writes dist/pulse-cards.js
 npm run watch        # rebuild on change
 ```
 
-Every card has a browser harness that renders it against an invented home: serve the parent folder (`python3 -m http.server 8765` from the folder that also holds `pulse-theme`) and open `http://localhost:8765/pulse-cards/cards/<card>/test/harness.html`, with `?dark=1`, `?lang=el` and `?theme=pulse|glass|tonal`. Each card's README lists its own extra options.
+Every card has a browser harness that renders it against an invented home: serve the parent folder (`python3 -m http.server 8765` from the folder that also holds `pulse-theme`) and open `http://localhost:8765/pulse-cards/cards/<card>/test/harness.html`, with `?dark=1`, `?lang=el` (or `fr`) and `?theme=pulse|glass|tonal`. Each card's README lists its own extra options.
+
+### Languages
+
+The cards speak English, Greek and French, following the language of your Home Assistant profile. Want them in yours? [Adding a language](docs/translations.md) is one dictionary per card and no code; pull requests are very welcome.
 
 ## Versions and changes
 

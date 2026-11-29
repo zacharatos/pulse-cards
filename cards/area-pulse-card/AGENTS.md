@@ -36,7 +36,7 @@ End with a short hand-off instead of a commit:
 1. The files you changed, added or deleted, with one line each on what changed and why.
 2. What you ran to check it (`npm run typecheck`, `npm test`, `npm run build`, the harness) and the result.
 3. Anything he should try in a real Home Assistant by hand (see "Things only a real Home Assistant can prove" below).
-4. Any new or changed user-facing strings, for him to review (English and Greek).
+4. Any new or changed user-facing strings, for him to review (English and Greek; French too, see the root `AGENTS.md`).
 5. The tag to push and why that part was bumped (see **Versions** under Conventions).
 
 Don't write a commit message unless he asks for one. If he does, offer it as a suggestion in your reply; never use it yourself.
@@ -47,7 +47,7 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 - **Who uses it:** people with real homes, where one area can hold hundreds of entities. The card must stay useful and fast there, which is why it has zero-config discovery *and* a label filter (`label_filter`).
 - **Stack:** TypeScript + Lit 3, bundled by rollup + terser into one ES module, `dist/pulse-cards.js` (Lit is inside the bundle). No other runtime dependency; the Home Assistant types are declared locally in `src/types.ts` on purpose (no `custom-card-helpers`).
 - **Repo:** `zacharatos/pulse-cards`, folder `cards/area-pulse-card/`. Shipped inside the one Pulse Cards bundle `dist/pulse-cards.js` (one HACS custom repository, `hacs.json` at the repo root, minimum Home Assistant 2025.7.0). The element names and config keys are unchanged from when the card had its own repository.
-- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English and Greek.
+- **Maintainer:** Timos. He tests in his own Home Assistant and reviews every diff. English is the working language of the repo; the card itself is localised in English, Greek and French.
 
 ## Code map
 
@@ -55,14 +55,15 @@ Don't write a commit message unless he asks for one. If he does, offer it as a s
 | --- | --- |
 | `src/area-pulse-card.ts` | The card element: `setConfig`, `getStubConfig`, `getConfigElement`, `getGridOptions`, `willUpdate` (caches the area index), `render`, the chips, the header, the quick actions, the group popup, the room popup (`_openRoom`, `_renderRoom`, lazy native tiles), the main-light icon and glow. Registers the card in `window.customCards`. Holds `VERSION` (console banner). |
 | `src/discovery.ts` | Pure logic that turns `hass` into card data. `indexArea` (which entities belong to the area, including device to area inheritance, plus the label filter), `buildGroups`/`DEFAULT_GROUPS`/`DEFAULT_TOP_GROUPS`, `pickChips` (which chips go on the face), `reading` (median/sum aggregation), `readingSeverity`, `comfortState`, `watchedEntities` (which state changes cause a re-render), `findMainLight`, `lightColor`. |
-| `src/room.ts` | Pure layout logic for the room popup: `buildRoom` (which sections, in which order, with which entities), `roomLabels` (short names, device caption on duplicates), `matchesQuery`, `isActiveState`. |
+| `src/room.ts` | Pure layout logic for the room popup: `buildRoom` (which sections, in which order, with which entities), `roomLabels` (short names, device caption on duplicates), `matchesQuery`, `isActiveState`, `tileConfig` (the default native tile), `popupCardConfig`/`popupCardsError` for `popup_cards` (issue #31), and `groupByDevice`/`deviceCount` for the by-device view (issue #30). |
 | `src/labels.ts` | Pure label-filter logic (`resolveLabelFilter`, `passesLabelFilter`) and the cached `config/label_registry/list` call. |
 | `src/modes.ts` | Pure logic for the room modes row (`resolveModes`, `defaultMode`, `guessModeIcon`). A copy of Home Pulse Card's `modes.ts` (a card never imports another card's `src/`): keep the keys, behaviour and icon guesses identical in both, and change them together. The one difference: a room's mode selector is never guessed, only `mode_entity` / `modes` turn the row on. |
 | `src/presets.ts` | Quick-action presets (`lights_toggle`, `vacuum_area`, `scene`, `climate_setpoint`, `media_play_pause`, ...) resolved to a name, icon, state and Home Assistant action; `sceneHolds` (a copy of Scene Pulse Card's `untouchedSince`: change them together), `mediaTargets`, `climateSetpoint`. |
+| `src/scroll-lock.ts` | Keeps the dashboard still while a popup is open (issue #32): `lockScroll(dialog)` listens on `window` and cancels a wheel, swipe or scroll key that nothing in the popup can scroll; `shouldBlock`/`canScroll`/`ownsGesture` are the pure decisions, tested in `test/scroll-lock.test.mjs`. Home Pulse Card has a copy: change both together. |
 | `src/action-handler.ts` | Tap / hold / double-tap handling that hands off to Home Assistant's own `hass-action` event. A tap comes from `click`, never `pointerup` (see *Taps that open things*). |
 | `src/editor.ts` | The visual editor, built on `ha-form` selectors. Schema functions, plus `_formData` / `_mainChanged` which map form values to and from the YAML config. |
 | `src/types.ts` | Config types (`AreaPulseCardConfig`, `QuickActionConfig`, `PresetId`), the slice of the Home Assistant frontend API the card uses. |
-| `src/localize.ts` | All user-facing strings, `en` and `el`, and `localize(hass, key, vars)`. |
+| `src/localize.ts` | All user-facing strings, `en`, `el` and `fr`, and `localize(hass, key, vars)`; `test/localize.test.mjs` checks keys and placeholders. |
 | `src/styles.ts`, `src/popup-styles.ts` | Card and popup CSS. Colours go through CSS variables (`--apc-*`) that fall back to Home Assistant theme variables. |
 | `test/*.test.mjs` | `node:test` unit tests for the pure logic (`discovery`, `labels`, `presets`, `room`). `test/register.mjs` + `resolve-ts.mjs` let Node run the `.ts` sources directly. |
 | `test/harness.html`, `test/icons.js` | A browser harness that renders the card against a mock `hass` with stubbed `ha-card`/`ha-icon`. Used for screenshots and visual checks. |
@@ -105,7 +106,7 @@ Work through this list; most features touch most of it.
 3. **Render** (`src/area-pulse-card.ts`): render the result. If it depends on new entities, make sure they are in `watchedEntities`, otherwise the card will not update when they change.
 4. **Styles** (`src/styles.ts` / `src/popup-styles.ts`): use the `--apc-*` variables. Check narrow containers and the `compact` layout.
 5. **Editor** (`src/editor.ts`): add the field to the schema, then the mapping in `_formData` and `_mainChanged` (config to form and back). Only write a key to YAML when it differs from the default; remove it when cleared. Round-trip check: a value typed in YAML must survive an unrelated edit in the editor unchanged.
-6. **Strings** (`src/localize.ts`): every new key in **both** `en` and `el`, same placeholders. The maintainer reviews the interface text, so list new strings in your hand-off.
+6. **Strings** (`src/localize.ts`): every new key in `en`, `el` and `fr`, same placeholders (`test/localize.test.mjs`). The maintainer reviews the interface text, so list new strings in your hand-off.
 7. **Docs** (`README.md`): add the option to the options table, mention it under Features if users should notice it, and keep the full YAML example valid. If it needs explaining (like the label filter), give it its own short section.
 8. **Harness and tests**: add a scenario to `test/harness.html` if it is visible; run the checks above; rebuild `dist/`.
 
@@ -136,6 +137,9 @@ Tapping the card header opens a popup with everything in the room. It exists bec
 - **The group (chip) popup reads the same on phones**: one column of full-width tiles (`minmax(0, 1fr)`, and `min-width: 0` on the tiles so a long name or a slider ellipsises instead of widening the grid, issue #28); only the grid scrolls, the header and bulk buttons stay put.
 - **A configured action wins**: the popup is the default for a header tap when `tap_action` is not set; `room_popup: false` or any `tap_action` turns it off. Don't make the popup swallow a configured action.
 - Opening more-info steps the popup aside and restores it (and its scroll position) after `dialog-closed`. Keep that.
+- **By type or by device** (issue #30). `buildRoom` always builds the by-type model; `groupByDevice` regroups that same model (attention stays first, devices by name with the area prefix dropped, `device:none` last; inside a device, controls, then status rows, then sensor values, in by-type order), so the label filter and the snapshot order carry over. `_roomSections()` returns one or the other and caches the device view per model. The switch shows only when `deviceCount` is 2 or more. The choice is a static on the class (`_grouping`), shared by every Area Pulse card on the page and kept in `sessionStorage`; no config key. A device section has `parts`, each drawn with its own `sec-grid` kind; `_ensureRoomTiles` creates tiles only for the `tiles` part. In the device view a sensor cell drops its device caption (the header says it), and a search that matches the device's name shows all its entities.
+- **Every control in a popup comes from `popupCardConfig`** (issue #31): an entity's card from `popup_cards.entities`, else its domain's from `popup_cards.domains`, else `tileConfig`. Both `_createTile` and `_syncTile` call it, so a custom card keeps its config when states change (only `hass` is set again; the key never changes for an override). It is YAML only: the editor keeps the key untouched. Never merge an entity's card with its domain's; the user's card is used as written, with `entity` (and, for a `tile`, the short `name`) filled in only when missing.
+- **Only the popup scrolls** (issue #32). A modal `<dialog>` blocks clicks on the page, not scrolling, so every popup takes `lockScroll` right after `showModal()` and releases it in `_onPopupClosed` (the dialog's `close` event, which every way of closing fires) and in `disconnectedCallback`. The listeners are on `window`, capturing and not passive: gestures over the backdrop never reach the dialog, and a swipe is committed to a scroller before the dialog hears it. Elements that handle their own drag (`touch-action` other than `auto`/`manipulation`/`pan-y`, sliders) keep their touch gestures. Every scrolling area in a popup also has `overscroll-behavior: contain`.
 
 ## Quick actions: which ones are lit (decided October 2026, issue #4)
 
@@ -170,7 +174,7 @@ A tap is emitted on the element's own `click`, never on `pointerup`. On a touch 
 
 ## Where it can evolve
 
-**Planned for the next version** (the order and decisions are in the root `AGENTS.md`, "The next version"): choosing the cards in the room popup ([#31](https://github.com/zacharatos/pulse-cards/issues/31)), grouping the room popup by device ([#30](https://github.com/zacharatos/pulse-cards/issues/30)), the bug where the dashboard scrolls behind a popup ([#32](https://github.com/zacharatos/pulse-cards/issues/32)) and French ([#29](https://github.com/zacharatos/pulse-cards/issues/29)).
+Done in the working tree for the next version (root `AGENTS.md`, "The next version"): `popup_cards` (#31), by type / by device (#30), the scroll lock (#32) and French (#29).
 
 Ideas the maintainer and users have discussed or that fit the card's direction. These are options, not a to-do list: ask before starting one, and build it behind a config option.
 

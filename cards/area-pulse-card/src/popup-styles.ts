@@ -11,6 +11,7 @@ export const popupStyles = css`
     max-height: min(80vh, 760px);
     color: var(--primary-text-color);
     overflow: visible;
+    overscroll-behavior: contain;
   }
   dialog.apc-popup::backdrop {
     background: rgba(0, 0, 0, 0.45);
@@ -189,12 +190,19 @@ export const popupStyles = css`
   .room-head .popup-close { width: 44px; height: 44px; }
   .popup-sub .dot { margin: 0 4px; }
 
-  .room-search {
+  .room-tools {
     flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 20px 8px;
+  }
+  .room-search {
+    flex: 1;
+    min-width: 0;
     position: relative;
     display: flex;
     align-items: center;
-    margin: 0 20px 8px;
     height: 44px;
     border-radius: 22px;
     background: var(--apc-neutral-bg);
@@ -202,6 +210,50 @@ export const popupStyles = css`
     --mdc-icon-size: 20px;
   }
   .room-search > ha-icon { position: absolute; left: 14px; pointer-events: none; }
+  /* By type / by device (issue #30): a two-way switch in the family's pill shape. */
+  .room-grouping {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    height: 44px;
+    padding: 2px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: var(--apc-neutral-bg);
+    margin-left: auto;
+  }
+  .room-grouping button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    min-width: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 20px;
+    background: none;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    --mdc-icon-size: 18px;
+    transition: background var(--apc-motion-fast, 120ms), color var(--apc-motion-fast, 120ms);
+  }
+  .room-grouping button:hover { background: var(--apc-neutral-bg-hover); }
+  .room-grouping button[aria-pressed="true"] {
+    background: var(--apc-neutral-bg-strong);
+    color: var(--primary-text-color);
+  }
+  .room-grouping button:focus-visible { outline: 2px solid var(--apc-accent); outline-offset: -2px; }
+  /* Next to the search on a phone, icons only (the names stay as tooltips and labels). */
+  .room-search + .room-grouping button span { display: none; }
+  @media (min-width: 560px) {
+    .room-search + .room-grouping button span { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .room-grouping button { transition: none; }
+  }
   .room-search input {
     flex: 1;
     min-width: 0;
