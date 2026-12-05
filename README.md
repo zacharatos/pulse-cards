@@ -103,7 +103,7 @@ Every card has a browser harness that renders it against an invented home: serve
 
 ### Languages
 
-The cards speak English, Greek and French, following the language of your Home Assistant profile. Want them in yours? [Adding a language](docs/translations.md) is one dictionary per card and no code; pull requests are very welcome.
+The cards speak English, Greek, French and German, following the language of your Home Assistant profile. Want them in yours? [Adding a language](docs/translations.md) is one dictionary per card and no code; pull requests are very welcome.
 
 ## Versions and changes
 

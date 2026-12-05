@@ -1,6 +1,6 @@
 # Adding a language to the cards
 
-Pulse Cards speak English, Greek and French. Adding your language takes one file per card and no code. This page is the whole recipe; if anything in it is unclear, open an issue and we'll fix the page too.
+Pulse Cards speak English, Greek, French and German. Adding your language takes one file per card and no code. This page is the whole recipe; if anything in it is unclear, open an issue and we'll fix the page too.
 
 ## How a card picks its language
 

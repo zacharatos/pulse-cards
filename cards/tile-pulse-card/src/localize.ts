@@ -139,7 +139,53 @@ const fr: Dict = {
   ed_row_none: "Choisissez « Options de » pour un bouton par option, ou ajoutez vos propres boutons.",
 };
 
-const LANGS: Record<string, Dict> = { en, el, fr };
+const de: Dict = {
+  just_now: "gerade eben",
+  unavailable: "Nicht verfügbar",
+  missing_entity: "Entität nicht gefunden: {entity}",
+  pick_entity: "Wähle im Editor eine Entität aus",
+
+  // Editor
+  ed_entity: "Entität",
+  ed_name: "Name",
+  ed_icon: "Symbol",
+  ed_color: "Farbe bei „An“",
+  ed_vertical: "Symbol über dem Namen",
+  ed_state_content: "Zeile unter dem Namen",
+  ed_info_entities: "Zusätzlich den Zustand anzeigen von",
+  ed_features: "Funktionen: Regler und Bedienelemente unter der Kachel (YAML, wie die „features“ der Standard-Kachelkarte)",
+  ed_content_state: "Zustand",
+  ed_content_last_changed: "Zuletzt geändert",
+  ed_content_last_updated: "Zuletzt aktualisiert",
+  ed_tap_action: "Tippen",
+  ed_hold_action: "Halten",
+  ed_double_tap_action: "Doppeltippen",
+  ed_icon_tap_action: "Tippen auf das Symbol",
+  ed_section_tile: "Kachel",
+  ed_section_interactions: "Interaktionen",
+  ed_section_actions: "Schaltflächen",
+  ed_action_entity: "Optionen von",
+  ed_columns: "Schaltflächen pro Zeile",
+  ed_show_names: "Namen anzeigen",
+  ed_hide_actions_when_off: "Schaltflächen ausblenden, wenn aus",
+  ed_option: "Option",
+  ed_action_n: "Schaltfläche {n}",
+  ed_add_action: "Schaltfläche hinzufügen",
+  ed_remove: "Entfernen",
+  ed_move_up: "Hoch",
+  ed_move_down: "Runter",
+  ed_auto_hint: "Eine Schaltfläche pro Option von {entity}. Füge welche hinzu oder passe sie an, um eigene zu wählen.",
+  ed_auto_none: "Füge Schaltflächen hinzu, die eine Option setzen, eine Szene oder ein Skript starten, eine Entität umschalten oder eine beliebige Aktion ausführen.",
+  ed_customize: "Diese Schaltflächen anpassen",
+  ed_actions_hint: "Eine Schaltfläche mit Option setzt diese bei ihrer Entität (oder bei „Optionen von“). Ohne Option schaltet sie ihre Entität um oder führt sie aus.",
+  ed_section_rows: "Weitere Schaltflächenzeilen",
+  ed_rows_hint: "Jede Zeile bezieht ihre Schaltflächen von einer eigenen Entität: oben der Modus, darunter die Lüfterstufe.",
+  ed_row_n: "Zeile {n}",
+  ed_add_row: "Zeile hinzufügen",
+  ed_row_none: "Wähle „Optionen von“ für eine Schaltfläche pro Option oder füge eigene Schaltflächen hinzu.",
+};
+
+const LANGS: Record<string, Dict> = { en, el, fr, de };
 
 export function localize(
   hass: HomeAssistant | undefined,
