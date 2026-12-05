@@ -173,7 +173,65 @@ const fr: Dict = {
   ed_section_more: "Plus",
 };
 
-const LANGS: Record<string, Dict> = { en, el, fr };
+const de: Dict = {
+  title: "Szenen",
+  just_now: "gerade eben",
+  never_ran: "Noch nie ausgeführt",
+  active: "Aktiv",
+  running: "Läuft…",
+  done: "Fertig",
+  unavailable: "Prüfen",
+  for_mode: "Für {mode}",
+  more_scenes: "Weitere Szenen",
+  other: "Sonstige",
+  empty: "Noch keine Szenen hier.",
+  empty_hint: "Wähle welche im Karteneditor aus oder gib ihnen das Label der Karte.",
+  empty_new: "Neue Szene",
+  new_scene: "Neue Szene",
+  mode_chip: "Hausmodus: {mode}",
+  run: "{name} ausführen",
+  more: "Weitere Aktionen für {name}",
+
+  // Menu
+  menu_run: "Ausführen",
+  menu_undo: "Letzte Ausführung rückgängig",
+  menu_show: "Was sie setzt",
+  menu_update: "Mit aktuellem Stand aktualisieren",
+  menu_update_sure: "Nochmal tippen zum Ersetzen",
+  menu_edit: "Szene bearbeiten",
+  menu_more_info: "Mehr Infos",
+  back: "Zurück",
+  targets_unknown: "Ziele sehen nur Administratoren, bei Szenen aus der Oberfläche.",
+  matches_now: "Schon so eingestellt",
+
+  // Confirmations and toasts
+  confirm_run: "{name} ausführen?",
+  ran: "{name} ist an",
+  undo: "Rückgängig",
+  undo_chip: "{name} rückgängig: Zustand von vorher wiederherstellen",
+  undone: "Wie vorher wiederhergestellt",
+  updated: "{name} enthält jetzt den aktuellen Stand",
+  error: "Das hat nicht geklappt: {error}",
+
+  // Editor
+  ed_title: "Titel",
+  ed_label: "Szenen mit diesen Labels anzeigen",
+  ed_entities: "Diese Szenen zuerst anzeigen",
+  ed_exclude: "Nie anzeigen",
+  ed_group_by: "Gruppieren nach",
+  ed_group_none: "Nichts",
+  ed_group_area: "Bereich",
+  ed_group_label: "Label",
+  ed_confirm: "Vor dem Ausführen nachfragen",
+  ed_transition: "Lichter einblenden über (Sekunden)",
+  ed_mode_entity: "Hausmodus-Auswahl",
+  ed_undo: "Nach dem Ausführen „Rückgängig“ anbieten",
+  ed_hint: "Die gewählten Szenen kommen zuerst, danach alle Szenen mit einem der Labels. Ohne beides zeigt die Karte alle deine Szenen.",
+  ed_mode_hint: "Szenen mit einem Label, das wie der aktuelle Hausmodus heißt (zum Beispiel „Nacht“), werden zuerst angezeigt.",
+  ed_section_more: "Mehr",
+};
+
+const LANGS: Record<string, Dict> = { en, el, fr, de };
 
 export function language(hass?: HomeAssistant): string {
   return (hass?.locale?.language || hass?.language || "en").split("-")[0];

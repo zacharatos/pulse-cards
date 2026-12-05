@@ -8,7 +8,7 @@ const hass = (language) => ({ language, locale: { language } });
 test("placeholders and fallbacks", () => {
   assert.equal(localize(hass("en"), "for_mode", { mode: "Night" }), "For Night");
   assert.equal(localize(hass("el"), "for_mode", { mode: "Νύχτα" }), "Για Νύχτα");
-  assert.equal(localize(hass("de"), "title"), "Scenes"); // a language without a dictionary falls back to English
+  assert.equal(localize(hass("it"), "title"), "Scenes"); // a language without a dictionary falls back to English
 });
 
 // Every language uses only English keys, with the same {placeholders}; a missing key falls back to English.
