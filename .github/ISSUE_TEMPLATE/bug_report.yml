@@ -20,6 +20,7 @@ body:
         - Home Pulse Shortcuts
         - Tile Pulse Card
         - Scene Pulse Card
+        - Device Pulse Card
         - All of them / the bundle doesn't load
         - The visual editor of a card
     validations:

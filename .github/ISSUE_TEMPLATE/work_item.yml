@@ -8,7 +8,7 @@ body:
       value: |
         **One issue = one change that ships in one release.** If it needs two releases or touches two unrelated things, split it.
         Agents: read the root `AGENTS.md` and `cards/<card>/AGENTS.md` before you start. **Never commit, tag or push.** End with the hand-off from `AGENTS.md` and link this issue in it.
-        Title scope = the commit scope: `area`, `home`, `shortcuts`, `tile`, `scene`, or none for repo-wide (`build`, `ci`, `docs`).
+        Title scope = the commit scope: `area`, `home`, `shortcuts`, `tile`, `scene`, `device`, or none for repo-wide (`build`, `ci`, `docs`).
 
   - type: dropdown
     id: type
@@ -36,6 +36,7 @@ body:
         - Home Pulse Shortcuts
         - Tile Pulse Card
         - Scene Pulse Card
+        - Device Pulse Card
         - All cards / the bundle
         - A new card
     validations:

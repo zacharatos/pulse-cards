@@ -16,6 +16,8 @@ The cards so far (more are on the way, and each new one arrives in this same dow
 | [Home Pulse Card](cards/home-pulse-card/README.md) | `custom:home-pulse-card` | The top of the dashboard: greeting and weather, the Today line, alarm and people, house modes, quiet hints. |
 | [Home Pulse Shortcuts](cards/home-pulse-card/README.md) | `custom:home-pulse-shortcuts-card` | Large shortcut tiles to your other views, with live badges. |
 | [Tile Pulse Card](cards/tile-pulse-card/README.md) | `custom:tile-pulse-card` | One entity as a tile, with a row of buttons for its modes, presets or any action, the current one lit. |
+| [Device Pulse Card](cards/device-pulse-card/README.md) | `custom:device-pulse-card` | One device in full: an air conditioner, dehumidifier, purifier, vacuum or switch, with a large reading, a target slider and its modes. |
+| [Device Pulse Alerts](cards/device-pulse-card/README.md#device-pulse-alerts) | `custom:device-pulse-alerts-card` | What needs you: a full tank, a worn filter. Hidden while there is nothing to do. |
 | [Scene Pulse Card](cards/scene-pulse-card/README.md) | `custom:scene-pulse-card` | Your scenes in a calm list: run, undo, see which one is active, edit or re-capture them. |
 
 | Area Pulse | Home Pulse |
@@ -23,6 +25,8 @@ The cards so far (more are on the way, and each new one arrives in this same dow
 | ![Area Pulse Card](https://raw.githubusercontent.com/zacharatos/pulse-cards/main/cards/area-pulse-card/docs/light.png) | ![Home Pulse Card](https://raw.githubusercontent.com/zacharatos/pulse-cards/main/cards/home-pulse-card/docs/light.png) |
 | **Tile Pulse** | **Scene Pulse** |
 | ![Tile Pulse Card](https://raw.githubusercontent.com/zacharatos/pulse-cards/main/cards/tile-pulse-card/docs/light.png) | ![Scene Pulse Card](https://raw.githubusercontent.com/zacharatos/pulse-cards/main/cards/scene-pulse-card/docs/light.png) |
+| **Device Pulse** | |
+| ![Device Pulse Card](https://raw.githubusercontent.com/zacharatos/pulse-cards/main/cards/device-pulse-card/docs/light.png) | |
 
 ## One home for every Pulse card
 
@@ -76,7 +80,8 @@ Each card is configured on its own, exactly as before; see its README:
 [Area Pulse](cards/area-pulse-card/README.md#configuration) ·
 [Home Pulse and Shortcuts](cards/home-pulse-card/README.md#configuration) ·
 [Tile Pulse](cards/tile-pulse-card/README.md#configuration) ·
-[Scene Pulse](cards/scene-pulse-card/README.md#configuration).
+[Scene Pulse](cards/scene-pulse-card/README.md#configuration) ·
+[Device Pulse](cards/device-pulse-card/README.md#configuration).
 All of them also have a visual editor.
 
 ## Development

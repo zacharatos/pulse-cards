@@ -5,6 +5,7 @@ import "../cards/area-pulse-card/src/area-pulse-card";
 import "../cards/home-pulse-card/src/home-pulse-card";
 import "../cards/tile-pulse-card/src/tile-pulse-card";
 import "../cards/scene-pulse-card/src/scene-pulse-card";
+import "../cards/device-pulse-card/src/device-pulse-card";
 import { VERSION } from "./version";
 
 // eslint-disable-next-line no-console

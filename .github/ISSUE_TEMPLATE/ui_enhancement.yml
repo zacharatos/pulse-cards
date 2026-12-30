@@ -19,6 +19,7 @@ body:
         - Home Pulse Shortcuts
         - Tile Pulse Card
         - Scene Pulse Card
+        - Device Pulse Card
         - The visual editor of a card
         - All of them
     validations:

@@ -2,7 +2,16 @@
 
 Every release of Pulse Cards, newest first. The bundle has one version; the changes are grouped by card, so each card's story stays readable. Format: [Keep a Changelog](https://keepachangelog.com), versions: [Semantic Versioning](https://semver.org). The release workflow copies a version's section into its GitHub release, and refuses to release a version that has no section here.
 
-Sections inside a version, only those that apply: **All cards**, **Area Pulse Card**, **Home Pulse Card**, **Home Pulse Shortcuts**, **Tile Pulse Card**, **Scene Pulse Card**, and one for each new card as it arrives (a new card's first entry is under *Added* in the release that brings it). Inside a section: *Added*, *Changed*, *Fixed*, *Removed*, and **Breaking** first when there is something the user has to act on.
+Sections inside a version, only those that apply: **All cards**, **Area Pulse Card**, **Home Pulse Card**, **Home Pulse Shortcuts**, **Tile Pulse Card**, **Scene Pulse Card**, **Device Pulse Card**, and one for each new card as it arrives (a new card's first entry is under *Added* in the release that brings it). Inside a section: *Added*, *Changed*, *Fixed*, *Removed*, and **Breaking** first when there is something the user has to act on.
+
+## [1.5.0] - 2026-12-31
+
+### Device Pulse Card
+
+- **Added:** a new card, `custom:device-pulse-card`: one device in full. The reading is a large number, the target a slider that also marks where the room is now, and the modes are buttons with the current one lit. For air conditioners and thermostats, humidifiers and dehumidifiers, fans and purifiers (with a ring for the filter), and anything with a switch (with its next scheduled run). See its [README](https://github.com/zacharatos/pulse-cards/blob/main/cards/device-pulse-card/README.md).
+- **Added:** for a vacuum: its map, your rooms to pick and clean, the room it is in now, and the wear of its parts.
+- **Added:** a second card, `custom:device-pulse-alerts-card`: what needs you, such as a full tank or a worn filter. It takes no space while there is nothing to do.
+- English, Greek and French, with a visual editor.
 
 ## [1.4.0] - 2026-11-29
 
@@ -104,6 +113,7 @@ Sections inside a version, only those that apply: **All cards**, **Area Pulse Ca
 
 - Same as `scene-pulse-card` v0.1.0, the last release of its own repository.
 
+[1.5.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.5.0
 [1.4.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.4.0
 [1.3.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.3.0
 [1.2.0]: https://github.com/zacharatos/pulse-cards/releases/tag/v1.2.0

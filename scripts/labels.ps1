@@ -29,6 +29,7 @@ $labels = @(
   @('card: shortcuts', 'fbca04', 'Home Pulse Shortcuts')
   @('card: tile',      'fbca04', 'Tile Pulse Card')
   @('card: scene',     'fbca04', 'Scene Pulse Card')
+  @('card: device',    'fbca04', 'Device Pulse Card')
   @('card: all',       'fbca04', 'The bundle, or every card')
   # Where it is
   @('needs-triage',    'ededed', 'New, not looked at yet')

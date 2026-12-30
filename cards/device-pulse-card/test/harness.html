@@ -1,0 +1,238 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Device Pulse Card – test harness</title>
+<script src="icons.js"></script>
+<style>
+  :root {
+    --primary-color: #03a9f4;
+    --primary-text-color: #212121;
+    --secondary-text-color: #727272;
+    --text-primary-color: #ffffff;
+    --card-background-color: #ffffff; --primary-background-color: #fafafa;
+    --divider-color: #e0e0e0;
+    --amber-color: #ffc107; --orange-color: #ff9800; --deep-orange-color: #ff6f22;
+    --red-color: #f44336; --green-color: #4caf50; --blue-color: #2196f3; --light-blue-color: #03a9f4;
+    --cyan-color: #00bcd4; --teal-color: #009688; --indigo-color: #3f51b5; --purple-color: #926bc7;
+    --pink-color: #e91e63; --white-color: #ffffff;
+    /* A few of HA's state colours, so the main icon is tinted like a native tile. */
+    --state-active-color: var(--amber-color);
+    --state-fan-active-color: var(--cyan-color);
+    --state-climate-heat-color: var(--deep-orange-color);
+    --state-climate-cool-color: var(--blue-color);
+    --state-humidifier-on-color: var(--blue-color);
+    --state-switch-active-color: var(--amber-color);
+    --state-light-active-color: var(--amber-color);
+    --ha-card-border-radius: 12px;
+    font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { margin: 0; padding: 24px; background: #fafafa; }
+  body.dark {
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b;
+    --card-background-color: #1c1c1c; --primary-background-color: #111111; --divider-color: rgba(225,225,225,.12);
+    --white-color: #e1e1e1;
+    background: #111111;
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, 390px); gap: 24px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .cap { font: 12px system-ui; color: var(--secondary-text-color); margin: 0 0 6px 2px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #log { font: 12px monospace; color: var(--secondary-text-color); margin-top: 16px; white-space: pre-wrap; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } body { padding: 12px; } }
+  body.shot .cap, body.shot #log, body.shot .col:nth-child(3) { display: none; }
+  @media (min-width: 801px) { body.shot .grid { grid-template-columns: repeat(2, 390px); } }
+</style>
+<script>
+  // --- Stubs for HA's own elements (same as the other Pulse card harnesses) ----------
+  class HaIcon extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    set icon(v) { this._icon = v; this.draw(); } get icon() { return this._icon; }
+    attributeChangedCallback() { this._icon = this.getAttribute("icon"); this.draw(); }
+    connectedCallback() { this.style.display = "inline-flex"; this.draw(); }
+    draw() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      const p = window.MDI[this._icon];
+      const s = "var(--mdc-icon-size, 24px)";
+      if (this._icon && !p) console.warn("missing icon", this._icon);
+      this.shadowRoot.innerHTML = p ? `<svg viewBox="0 0 24 24" style="width:${s};height:${s};fill:currentColor"><path d="${p}"/></svg>` : `<span style="width:${s};height:${s};display:inline-block;background:red"></span>`;
+    }
+  }
+  customElements.define("ha-icon", HaIcon);
+  class HaStateIcon extends HaIcon {
+    set stateObj(s) {
+      const d = s.entity_id.split(".")[0];
+      const on = s.state !== "off";
+      this.icon = s.attributes.icon
+        || ({ light: on ? "mdi:lightbulb-on" : "mdi:lightbulb", fan: on ? "mdi:fan" : "mdi:fan-off", climate: "mdi:air-conditioner", vacuum: "mdi:robot-vacuum", switch: on ? "mdi:toggle-switch-variant" : "mdi:toggle-switch-variant-off", humidifier: "mdi:air-humidifier", select: "mdi:format-list-bulleted", scene: "mdi:palette", script: "mdi:script-text" })[d]
+        || "mdi:gauge";
+    }
+  }
+  customElements.define("ha-state-icon", HaStateIcon);
+  class HaCard extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = `<style>:host{display:block;background:var(--ha-card-background,var(--card-background-color));
+      border-radius:var(--ha-card-border-radius,12px);border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color));
+      color:var(--primary-text-color);box-sizing:border-box;box-shadow:var(--ha-card-box-shadow,none);-webkit-backdrop-filter:var(--ha-card-backdrop-filter,none);backdrop-filter:var(--ha-card-backdrop-filter,none)}</style><slot></slot>`; }
+  }
+  customElements.define("ha-card", HaCard);
+</script>
+<script type="module">
+  // ?theme=pulse|glass|tonal applies a Pulse theme from the sibling pulse-theme repo, the way HA does.
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.get("theme")) {
+      const { applyPulseTheme } = await import("../../../../pulse-theme/test/apply-theme.mjs");
+      await applyPulseTheme(q.get("theme"), q.has("dark"), document.body);
+      document.body.style.background = "var(--lovelace-background, var(--primary-background-color))";
+      document.body.style.fontFamily = "var(--ha-font-family-body)";
+    }
+  }
+  import "../../../dist/pulse-cards.js";
+
+  const q = new URLSearchParams(location.search);
+  if (q.has("dark")) document.body.classList.add("dark");
+  if (q.has("shot")) document.body.classList.add("shot");
+  const lang = q.get("lang") || "en";
+  const now = Date.now();
+  const ago = (m) => new Date(now - m * 60000).toISOString();
+
+  // An invented home. Never put real entity ids, names or photos here.
+  const el = lang === "el";
+  const areas = {
+    lounge: { area_id: "lounge", name: el ? "Σαλόνι" : "Lounge", icon: "mdi:sofa" },
+    study: { area_id: "study", name: el ? "Γραφείο" : "Study", icon: "mdi:desk" },
+    kitchen: { area_id: "kitchen", name: el ? "Κουζίνα" : "Kitchen", icon: "mdi:silverware-fork-knife" },
+    attic: { area_id: "attic", name: el ? "Σοφίτα" : "Attic", icon: "mdi:home-roof" },
+  };
+  const plan = (robot) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200">
+    <path fill="#6fa8ff" d="M4 4h70v82H4z"/><path fill="#ffc46b" d="M78 4h38v60H78z"/><path fill="#7ddfa0" d="M78 68h38v72H78z"/><path fill="#ff9aa8" d="M4 90h70v106H4z"/>
+    ${robot ? '<path d="M14 100h50v10H14v10h50v10H14v10h36" fill="none" stroke="#fff" stroke-width="2"/><circle cx="50" cy="140" r="6" fill="#fff" stroke="#333" stroke-width="2"/>' : ""}</svg>`);
+
+  const states = {};
+  const add = (entity_id, state, attributes = {}, minsAgo = 5) => {
+    states[entity_id] = { entity_id, state, attributes, last_changed: ago(minsAgo), last_updated: ago(minsAgo) };
+  };
+  const ac = { friendly_name: el ? "Κλιματιστικό" : "Air conditioner", supported_features: 441, hvac_modes: ["off", "auto", "cool", "dry", "heat", "fan_only"], fan_modes: ["silent", "low", "medium", "high", "auto"], fan_mode: "auto", swing_modes: ["off", "vertical", "both"], swing_mode: "off", min_temp: 16, max_temp: 30, target_temp_step: 0.5, current_temperature: 24 };
+  add("climate.lounge", "heat", { ...ac, temperature: 23 }, 42);
+  add("climate.study", "off", { ...ac, friendly_name: "Study air conditioner", temperature: 25 }, 600);
+  add("sensor.lounge_temperature", "20.8", { unit_of_measurement: "°C" });
+  const dry = { device_class: "dehumidifier", available_modes: ["manual", "continuous", "auto", "clothes_dry", "shoes_dry"], min_humidity: 35, max_humidity: 85 };
+  add("humidifier.basement", "on", { ...dry, friendly_name: el ? "Αφυγραντήρας" : "Dehumidifier", mode: "continuous", humidity: 55, current_humidity: 63 }, 80);
+  add("binary_sensor.tank_full", "on", {}, 18);
+  add("switch.water_heater", "on", { friendly_name: el ? "Θερμοσίφωνας" : "Water heater", icon: "mdi:water-boiler" }, 24);
+  add("switch.garden_pump", "off", { friendly_name: "Garden pump", icon: "mdi:sprinkler-variant" }, 900);
+  add("switch.pump_schedule", "on", { next_trigger: new Date(now + 40 * 3600000).toISOString() });
+  add("fan.lounge_purifier", "on", { friendly_name: el ? "Καθαριστής σαλονιού" : "Lounge purifier", icon: "mdi:air-purifier", preset_modes: ["Auto", "Sleep", "Manual"], preset_mode: "Auto", pm25: 6, filter_life: 64 }, 90);
+  add("fan.study_purifier", "off", { friendly_name: el ? "Καθαριστής γραφείου" : "Study purifier", icon: "mdi:air-purifier", preset_modes: ["Auto", "Sleep", "Low", "High"], preset_mode: null, filter_life: 4 }, 90);
+  add("sensor.lounge_pm25", "6", { unit_of_measurement: "µg/m³" });
+  const robot = { friendly_name: el ? "Σκούπα" : "Vacuum", filter_left: 39, side_brush_left: 8, main_brush_left: 69 };
+  add("vacuum.robot", "docked", { ...robot, battery: 100 }, 500);
+  add("vacuum.robot_busy", "cleaning", { ...robot, battery: 82 }, 12);
+  add("image.floor", "x", { entity_picture: plan(false) });
+  add("image.floor_busy", "x", { entity_picture: plan(true) });
+  add("sensor.robot_room", areas.kitchen.name);
+  add("sensor.robot_last", ago(4 * 1440));
+  add("climate.gone", "unavailable", { friendly_name: "Old air conditioner", hvac_modes: ["off", "heat"] });
+
+  const EL = { on: "Ενεργό", off: "Ανενεργό", heat: "Θέρμανση", cool: "Ψύξη", auto: "Αυτόματο", Auto: "Αυτόματο", Sleep: "Ύπνος", Manual: "Χειροκίνητο", dry: "Αφύγρανση", fan_only: "Ανεμιστήρας", unavailable: "Μη διαθέσιμο", manual: "Χειροκίνητο", continuous: "Συνεχόμενα", clothes_dry: "Ρούχα", shoes_dry: "Παπούτσια", docked: "Στη βάση", cleaning: "Καθαρίζει" };
+  const fmt = (s, state = s.state) => {
+    const unit = s.attributes.unit_of_measurement;
+    if (unit && state === s.state) return `${state} ${unit}`;
+    if (el && EL[state]) return EL[state];
+    const v = String(state).replace(/_/g, " ");
+    return v.charAt(0).toUpperCase() + v.slice(1);
+  };
+  const fmtAttr = (s, attr, v = s.attributes[attr]) => fmt(s, v);
+
+  const cards = [];
+  const logEl = () => document.getElementById("log");
+  function log(...a) { logEl().textContent += a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" ") + "\n"; }
+  function makeHass() {
+    return {
+      states: { ...states }, areas, entities: {}, language: lang,
+      locale: { language: lang, time_format: "24" },
+      themes: { darkMode: document.body.classList.contains("dark") },
+      callService: async (domain, service, data, target) => {
+        log("callService", domain, service, data, target);
+        // ?fail=1: the call is refused. ?dead=1: it is accepted, but the device never answers.
+        if (q.has("fail")) throw new Error("refused");
+        if (!q.has("dead")) setTimeout(() => answer(service, data, target.entity_id), 700);
+      },
+      formatEntityState: fmt, formatEntityAttributeValue: fmtAttr,
+    };
+  }
+  window.setState = (id, patch) => {
+    const s = states[id];
+    const stamp = new Date().toISOString();
+    states[id] = { ...s, ...patch, attributes: { ...s.attributes, ...(patch.attributes ?? {}) }, last_changed: stamp, last_updated: stamp };
+    const hass = makeHass();
+    for (const c of cards) c.hass = hass;
+  };
+  function answer(service, data, id) {
+    if (service === "turn_on") setState(id, { state: id.startsWith("climate") ? "heat" : "on" });
+    else if (service === "turn_off") setState(id, { state: "off" });
+    else if (service === "set_hvac_mode") setState(id, { state: data.hvac_mode });
+    else if (service === "start" || service === "clean_area") setState(id, { state: "cleaning" });
+    else if (service === "pause") setState(id, { state: "paused" });
+    else if (service === "return_to_base") setState(id, { state: "docked" });
+    else if (service.startsWith("set_")) setState(id, { attributes: data });
+  }
+
+  const D = "device-pulse-card";
+  const rooms = ["lounge", "study", "kitchen", "attic"];
+  const purifier = { compact: true, level: "filter_life", mode_entity: undefined };
+  const scenarios = [
+    { col: 0, el: "device-pulse-alerts-card", cap: "Alerts: only the ones that hold", config: { alerts: [
+      { entity: "binary_sensor.tank_full", state: "on", name: el ? "Ο αφυγραντήρας γέμισε" : "Dehumidifier tank is full", text: el ? "Άδειασέ το" : "Empty it to carry on", icon: "mdi:cup-water" },
+      { entity: "fan.study_purifier", attribute: "filter_life", below: 5, name: el ? "Φίλτρο γραφείου" : "Study purifier filter", text: el ? "Άλλαξέ το" : "Replace it", icon: "mdi:air-filter" },
+      { entity: "switch.garden_pump", state: "on", name: "Must not show" }] } },
+    { col: 0, cap: "Heating, the reading from a room sensor", config: { entity: "climate.lounge", reading: "sensor.lounge_temperature" } },
+    { col: 0, cap: "Dehumidifier", config: { entity: "humidifier.basement" } },
+    { col: 0, cap: "On, a switch", config: { entity: "switch.water_heater" } },
+    { col: 1, cap: "Two compact cards side by side", pair: [
+      { entity: "fan.lounge_purifier", ...purifier, reading: "sensor.lounge_pm25" }, { entity: "fan.study_purifier", ...purifier, reading: "none" }] },
+    { col: 1, cap: "Docked vacuum: pick rooms", config: { entity: "vacuum.robot", map_entity: "image.floor", rooms, last_clean_entity: "sensor.robot_last" } },
+    { col: 1, cap: "Cleaning, in the map's own colours", config: { entity: "vacuum.robot_busy", map_entity: "image.floor_busy", map_style: "original", rooms, room_entity: "sensor.robot_room" } },
+    { col: 2, cap: "Off", config: { entity: "climate.study" } },
+    { col: 2, cap: "Off with a schedule", config: { entity: "switch.garden_pump", schedule_entity: "switch.pump_schedule" } },
+    { col: 2, cap: "A warning in the line", config: { entity: "humidifier.basement", selects: [], modes: [], warnings: [{ entity: "binary_sensor.tank_full", state: "on", text: el ? "Γέμισε το δοχείο" : "Tank full" }] } },
+    { col: 2, cap: "Unavailable", config: { entity: "climate.gone" } },
+    { col: 2, cap: "Missing", config: { entity: "climate.nowhere" } },
+    { col: 2, el: "device-pulse-alerts-card", cap: "Alerts with nothing to say: hidden (nothing below)", config: { alerts: [{ entity: "switch.garden_pump", state: "on", name: "Must not show" }] } },
+    { col: 2, el: "device-pulse-alerts-card", cap: "The same while editing the dashboard", preview: true, config: { alerts: [] } },
+  ];
+
+  const build = () => {
+    const cols = [...document.querySelectorAll(".col")];
+    const hass = makeHass();
+    const make = (tag, config, preview) => {
+      const card = document.createElement(tag);
+      card.setConfig({ type: `custom:${tag}`, ...config });
+      card.hass = hass;
+      if (preview) card.preview = true;
+      for (const e of ["hass-action", "hass-more-info"]) card.addEventListener(e, (ev) => log(e, ev.detail));
+      cards.push(card);
+      return card;
+    };
+    for (const s of scenarios) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<p class="cap">${s.cap}</p>`;
+      if (s.pair) {
+        const pair = document.createElement("div");
+        pair.className = "pair";
+        for (const c of s.pair) pair.appendChild(make(D, c));
+        wrap.appendChild(pair);
+      } else wrap.appendChild(make(s.el ?? D, s.config, s.preview));
+      cols[s.col].appendChild(wrap);
+    }
+  };
+  build();
+</script>
+</head>
+<body>
+  <div class="grid"><div class="col"></div><div class="col"></div><div class="col"></div></div>
+  <div id="log"></div>
+</body>
+</html>

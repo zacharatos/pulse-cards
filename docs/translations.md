@@ -16,6 +16,7 @@ Every card keeps its interface text in one file, `src/localize.ts`:
 | Home Pulse Card and Home Pulse Shortcuts | `cards/home-pulse-card/src/localize.ts` |
 | Tile Pulse Card | `cards/tile-pulse-card/src/localize.ts` |
 | Scene Pulse Card | `cards/scene-pulse-card/src/localize.ts` |
+| Device Pulse Card and Alerts | `cards/device-pulse-card/src/localize.ts` |
 
 Inside, each language is one dictionary: `const en: Dict = { … };`, `const el: Dict = { … };`, `const fr: Dict = { … };`. The line `const LANGS: Record<string, Dict> = { en, el, fr };` lists the languages the card knows.
 

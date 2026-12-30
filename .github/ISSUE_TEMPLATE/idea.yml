@@ -19,6 +19,7 @@ body:
         - Home Pulse Shortcuts
         - Tile Pulse Card
         - Scene Pulse Card
+        - Device Pulse Card
         - A new card
         - Not sure
     validations:
